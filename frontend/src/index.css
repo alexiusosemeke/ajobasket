@@ -1,0 +1,204 @@
+@import "tailwindcss";
+
+/* ========================================
+   AJOBASKET DESIGN SYSTEM
+   ======================================== */
+
+:root {
+  /* Brand colors */
+  --color-brand: #183b2b;
+  --color-brand-light: #28553d;
+  --color-brand-dark: #10291e;
+  --color-brand-muted: #315c40;
+
+  /* Accent colors */
+  --color-accent: #d58a42;
+  --color-accent-light: #e9b77f;
+  --color-accent-dark: #b96f2e;
+
+  /* Background colors */
+  --color-background: #faf9f5;
+  --color-surface: #ffffff;
+  --color-surface-muted: #e9ebdd;
+  --color-surface-soft: #eaefe8;
+  --color-surface-green: #d9e1d1;
+
+  /* Text colors */
+  --color-text-primary: #183b2b;
+  --color-text-secondary: #587064;
+  --color-text-muted: #183b2b8c;
+  --color-text-inverse: #ffffff;
+
+  /* Borders */
+  --color-border: #183b2b1f;
+  --color-border-strong: #183b2b40;
+
+  /* Status colors */
+  --color-success: #287a4b;
+  --color-warning: #d99a35;
+  --color-danger: #c94b42;
+  --color-info: #397aa5;
+
+  /* Typography */
+  --font-sans: "Inter", "Segoe UI", sans-serif;
+  --font-heading: "Inter", "Segoe UI", sans-serif;
+
+  /* Border radius */
+  --radius-card: 1.5rem;
+  --radius-section: 2.5rem;
+  --radius-button: 9999px;
+
+  /* Shadows */
+  --shadow-card: 0 8px 30px rgba(24, 59, 43, 0.06);
+  --shadow-card-hover: 0 16px 40px rgba(24, 59, 43, 0.1);
+  --shadow-floating: 0 12px 35px rgba(24, 59, 43, 0.12);
+
+  /* Animations */
+  --animate-fade-in: fade-in 0.7s ease-out both;
+  --animate-slide-up: slide-up 0.7s ease-out both;
+}
+
+/* ========================================
+   BASE STYLES
+   ======================================== */
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-width: 320px;
+    background-color: var(--color-background);
+    color: var(--color-text-primary);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  img {
+    display: block;
+    max-width: 100%;
+  }
+
+  ::selection {
+    background: var(--color-accent-light);
+    color: var(--color-brand-dark);
+  }
+}
+
+/* ========================================
+   REUSABLE COMPONENT CLASSES
+   ======================================== */
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-brand px-7 py-4 text-sm font-semibold text-white transition duration-300 hover:bg-brand-light;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-border-strong bg-transparent px-7 py-4 text-sm font-semibold text-brand transition duration-300 hover:bg-surface-muted;
+  }
+
+  .section-container {
+    @apply mx-auto w-full max-w-7xl px-6 lg:px-12;
+  }
+
+  .section-heading {
+    @apply text-3xl font-bold tracking-tight text-brand sm:text-4xl;
+  }
+
+  .section-description {
+    @apply mt-4 max-w-2xl text-base leading-8 text-text-secondary;
+  }
+
+  .card {
+    @apply rounded-card border border-border bg-surface p-6 shadow-card transition duration-300 hover:shadow-card-hover;
+  }
+
+  .eyebrow {
+    @apply text-xs font-bold uppercase tracking-[0.2em] text-accent-dark;
+  }
+
+  .badge {
+    @apply inline-flex items-center rounded-full bg-surface-soft px-4 py-2 text-xs font-semibold text-brand-muted;
+  }
+}
+
+/* ========================================
+   ANIMATIONS
+   ======================================== */
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ========================================
+   ACCESSIBILITY
+   ======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
