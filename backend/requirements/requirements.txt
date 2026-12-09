@@ -5,9 +5,16 @@ charset-normalizer==3.5.3
 cryptography==51.0.1
 Django==6.1.4
 django-allauth==65.23.1
+django-cors-headers==4.9.0
+django-phonenumber-field==9.0.0
 djangorestframework==3.18.3
 idna==3.21
 oauthlib==4.0.1
+phonenumbers==9.0.45
+phonenumberslite==9.0.45
+pillow==13.0.0
+psycopg==3.3.10
+psycopg-binary==3.3.10
 pycparser==3.12
 PyJWT==2.15.1
 python-dotenv==1.2.4

@@ -3,6 +3,8 @@
 !.env.example
 
 .venv/
+.sqlite3
+db.sqlite3
 
 __pycache__/
 .github
@@ -12,3 +14,4 @@ __pycache__/
 plans
 DESIGN.md
 PRODUCT.md
+
