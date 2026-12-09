@@ -1,13 +1,11 @@
 import { createBrowserRouter } from "react-router-dom";
 import { SiteLayout, RouteErrorPage } from "./components/SiteLayout.jsx";
-import {
-  AboutPage,
-  FaqPage,
-  HomePage,
-  HowItWorksPage,
-  NotFoundPage,
-  PackagesPage,
-} from "./pages/MarketingPages.jsx";
+import { AboutPage } from "./pages/AboutPage.jsx";
+import { FaqPage } from "./pages/FaqPage.jsx";
+import { HomePage } from "./pages/HomePage.jsx";
+import { HowItWorksPage } from "./pages/HowItWorksPage.jsx";
+import { NotFoundPage } from "./pages/NotFoundPage.jsx";
+import { PackagesPage } from "./pages/PackagesPage.jsx";
 import { getFaqItems, getPackageCatalogue } from "./data/marketingContent.js";
 
 export const router = createBrowserRouter([
