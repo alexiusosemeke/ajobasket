@@ -6,6 +6,8 @@
 .sqlite3
 db.sqlite3
 /keys
+/backend/keys/private_key.pem
+**/keys/
 
 __pycache__/
 .github
