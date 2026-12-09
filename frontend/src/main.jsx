@@ -1,10 +1,12 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { RouterProvider } from "react-router-dom";
 import "./index.css";
-import AjoBasket from "./App.jsx";
+import "./ledger.css";
+import { router } from "./App.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <AjoBasket />
+    <RouterProvider router={router} />
   </StrictMode>,
 );
