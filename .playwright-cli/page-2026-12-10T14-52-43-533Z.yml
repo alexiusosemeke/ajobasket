@@ -1,0 +1,10 @@
+- generic [active] [ref=e1]:
+  - region "We couldn’t open your dashboard" [ref=e5]:
+    - heading "We couldn’t open your dashboard" [level=2] [ref=e8]
+    - paragraph [ref=e9]: We couldn’t load your dashboard. Please try again.
+    - link "Return to AjoBasket" [ref=e10] [cursor=pointer]:
+      - /url: /
+  - generic [ref=e12]:
+    - generic [aria-hidden]:
+      - button:
+        - generic: Unauthorized

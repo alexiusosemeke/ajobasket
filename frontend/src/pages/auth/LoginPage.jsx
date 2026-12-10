@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   AuthField,
   AuthHeading,
@@ -11,6 +11,7 @@ import { authService } from "../../services/authService.js";
 
 export function LoginPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [notice, setNotice] = useState("");
   const { busy, error, run } = useAuthAction();
 
@@ -26,7 +27,11 @@ export function LoginPage() {
       return;
     }
     if (result.meta?.is_authenticated) {
-      navigate("/account");
+      const returnTo = searchParams.get("returnTo");
+      const safeReturnTo = returnTo?.startsWith("/account") && !returnTo.startsWith("//")
+        ? returnTo
+        : "/account";
+      navigate(safeReturnTo, { replace: true });
     } else {
       setNotice(
         "Your email still needs confirmation. Follow the link we sent to your inbox, then sign in.",

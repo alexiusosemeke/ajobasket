@@ -1,5 +1,39 @@
 @import "tailwindcss";
 
+@theme {
+  --color-dashboard-forest: #19382a;
+  --color-dashboard-green: #28563d;
+  --color-dashboard-sage: #5c8052;
+  --color-dashboard-harvest: #e8bd70;
+  --color-dashboard-cream: #faf8f1;
+  --color-dashboard-canvas: #f3f1e9;
+  --color-dashboard-surface: #fffefa;
+  --color-dashboard-surface-muted: #efeee5;
+  --color-dashboard-line: #e1e2d8;
+  --color-dashboard-copy: #526258;
+  --color-dashboard-positive: #28563d;
+  --color-dashboard-positive-soft: #e7eee3;
+  --color-dashboard-pending: #795b27;
+  --color-dashboard-pending-soft: #f5ecd8;
+  --color-dashboard-alert: #8b463a;
+  --color-dashboard-alert-soft: #f4e7e1;
+  --font-dashboard-sans: "Inter", "Segoe UI", sans-serif;
+  --font-dashboard-display: Georgia, "Times New Roman", serif;
+  --spacing-dashboard-1: 0.25rem;
+  --spacing-dashboard-2: 0.5rem;
+  --spacing-dashboard-3: 0.75rem;
+  --spacing-dashboard-4: 1rem;
+  --spacing-dashboard-5: 1.25rem;
+  --spacing-dashboard-6: 1.5rem;
+  --spacing-dashboard-8: 2rem;
+  --spacing-dashboard-10: 2.5rem;
+  --spacing-dashboard-12: 3rem;
+  --radius-dashboard-control: 0.375rem;
+  --radius-dashboard-card: 0.75rem;
+  --radius-dashboard-panel: 1rem;
+  --shadow-dashboard-raised: 0 4px 16px rgb(25 56 42 / 5%);
+}
+
 /* ========================================
    AJOBASKET DESIGN SYSTEM
    ======================================== */
