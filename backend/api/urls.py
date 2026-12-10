@@ -1,6 +1,6 @@
 from django.urls import path
 
-from .views import CurrentUserView, csrf_cookie
+from accounts.views import CurrentUserView, csrf_cookie
 
 urlpatterns = [
     path('csrf/', csrf_cookie, name='csrf-cookie'),
