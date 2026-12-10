@@ -8,6 +8,7 @@ import {
   useRouteError,
 } from "react-router-dom";
 import { BrandMark, Icon } from "./Icon.jsx";
+import { authService } from "../services/authService.js";
 
 const navigation = [
   { to: "/how-it-works", label: "How it works" },
@@ -18,7 +19,28 @@ const navigation = [
 
 export function SiteLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [hasSession, setHasSession] = useState(false);
   const location = useLocation();
+
+  useEffect(() => {
+    let active = true;
+    authService
+      .getCurrentUser()
+      .then((user) => {
+        if (active) {
+          setHasSession(Boolean(user));
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setHasSession(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [location.pathname]);
 
   useEffect(() => {
     if (!("IntersectionObserver" in window)) {
@@ -102,12 +124,21 @@ export function SiteLayout() {
                 {item.label}
               </NavLink>
             ))}
+            <NavLink
+              className={({ isActive }) =>
+                `ledger-navigation-link${isActive ? " is-active" : ""}`
+              }
+              onClick={() => setMenuOpen(false)}
+              to={hasSession ? "/account" : "/auth/login"}
+            >
+              {hasSession ? "Your account" : "Sign in"}
+            </NavLink>
             <Link
               className="ledger-button ledger-header-cta"
               onClick={() => setMenuOpen(false)}
-              to="/packages"
+              to={hasSession ? "/packages" : "/auth/signup"}
             >
-              Explore food packages
+              {hasSession ? "Explore food packages" : "Create account"}
               <Icon name="arrow" size={16} />
             </Link>
           </nav>

@@ -13,7 +13,7 @@ load_dotenv(BASE_DIR / ".env")
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.getenv("SECRET_KEY")
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY") or os.getenv("SECRET_KEY")
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv("DEBUG")
@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     # "allauth.socialaccount.providers.facebook",
     "api",
     "accounts",
+    "core",
 ]
 
 MIDDLEWARE = [
@@ -87,19 +88,20 @@ ACCOUNT_USER_MODEL_USERNAME_FIELD = None
 ACCOUNT_USER_MODEL_EMAIL_FIELD = "email"
 ACCOUNT_LOGIN_METHODS = {"email"}
 ACCOUNT_SIGNUP_FIELDS = [
-    "first_name",
-    "last_name",
+    "first_name*",
+    "last_name*",
     "email*",
     "password1*",
     "password2*",
 ]
+ACCOUNT_SIGNUP_FORM_CLASS = "accounts.forms.HeadlessSignupForm"
 ACCOUNT_UNIQUE_EMAIL = True
 ACCOUNT_EMAIL_VERIFICATION = "mandatory"
 
-# allauth's app client issues session tokens for native clients. Those tokens
-# are accepted by DRF's XSessionTokenAuthentication class below.
+# Browser requests use Django session cookies and CSRF protection. The app
+# client continues to use allauth's session-token flow.
 HEADLESS_ONLY = True
-HEADLESS_CLIENTS = ("app",)
+HEADLESS_CLIENTS = ("app", "browser")
 FRONTEND_BASE_URL = os.getenv("FRONTEND_BASE_URL", "").rstrip("/")
 HEADLESS_FRONTEND_URLS = {
     "account_confirm_email": f"{FRONTEND_BASE_URL}/auth/verify-email/{{key}}",
@@ -108,17 +110,9 @@ HEADLESS_FRONTEND_URLS = {
     "account_signup": f"{FRONTEND_BASE_URL}/auth/signup",
 }
 
-HEADLESS_TOKEN_STRATEGY = "allauth.headless.tokens.strategies.jwt.JWTTokenStrategy"
-HEADLESS_JWT_ALGORITHM = "RS256"
-HEADLESS_JWT_PRIVATE_KEY = os.getenv("HEADLESS_JWT_PRIVATE_KEY")
-HEADLESS_JWT_ACCESS_TOKEN_EXPIRES_IN = 300
-HEADLESS_JWT_REFRESH_TOKEN_EXPIRES_IN = 86400
-HEADLESS_JWT_AUTHORIZATION_HEADER_SCHEME = "Bearer"
-HEADLESS_JWT_STATEFUL_VALIDATION_ENABLED = True
-HEADLESS_JWT_ROTATE_REFRESH_TOKEN = True
-
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.SessionAuthentication",
         "allauth.headless.contrib.rest_framework.authentication.XSessionTokenAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": [
@@ -128,16 +122,42 @@ REST_FRAMEWORK = {
 
 CORS_ALLOWED_ORIGINS = [
     origin.strip()
-    for origin in os.getenv("DJANGO_CORS_ALLOWED_ORIGINS", "").split(",")
+    for origin in os.getenv(
+        "DJANGO_CORS_ALLOWED_ORIGINS",
+        "http://localhost:5173,http://127.0.0.1:5173",
+    ).split(",")
     if origin.strip()
 ]
+_csrf_trusted_origins = os.getenv("DJANGO_CSRF_TRUSTED_ORIGINS")
+CSRF_TRUSTED_ORIGINS = (
+    [origin.strip() for origin in _csrf_trusted_origins.split(",") if origin.strip()]
+    if _csrf_trusted_origins
+    else CORS_ALLOWED_ORIGINS
+)
 CORS_ALLOW_HEADERS = (
     *default_headers,
+    "x-csrftoken",
     "x-session-token",
     "x-email-verification-key",
     "x-password-reset-key",
 )
 CORS_ALLOW_CREDENTIALS = True
+
+CSRF_COOKIE_HTTPONLY = True
+_cookie_secure = os.getenv("DJANGO_COOKIE_SECURE", "false").lower() in {
+    "1",
+    "true",
+    "yes",
+}
+CSRF_COOKIE_SECURE = _cookie_secure
+SESSION_COOKIE_SECURE = _cookie_secure
+_cookie_samesite = os.getenv("DJANGO_COOKIE_SAMESITE", "Lax")
+CSRF_COOKIE_SAMESITE = _cookie_samesite
+SESSION_COOKIE_SAMESITE = _cookie_samesite
+_cookie_domain = os.getenv("DJANGO_COOKIE_DOMAIN")
+if _cookie_domain:
+    CSRF_COOKIE_DOMAIN = _cookie_domain
+    SESSION_COOKIE_DOMAIN = _cookie_domain
 
 
 # Database

@@ -17,3 +17,15 @@ You can also try [the experimental native React Compiler support in plugin-react
 ## Expanding the ESLint configuration
 
 If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+
+## AjoBasket source structure
+
+- `src/routes/` defines the application route tree and page loaders.
+- `src/pages/` contains route-level screens; authentication screens live in `src/pages/auth/`.
+- `src/components/` contains shared UI, including reusable authentication layout and form elements.
+- `src/hooks/` contains reusable React state and lifecycle logic for authentication actions and the current user.
+- `src/services/` owns communication with the Django allauth and account APIs.
+- `src/data/` contains static marketing content and route loader data.
+
+Set `VITE_API_BASE_URL` to the Django backend origin when it is not available at
+`http://localhost:8000`.

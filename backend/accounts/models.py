@@ -1,3 +1,4 @@
+from core.models import LGA, State
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.db import models
 from phonenumber_field.modelfields import PhoneNumberField
@@ -37,7 +38,7 @@ class User(AbstractUser):
     username = None
 
     email = models.EmailField(unique=True)
-    phone_number = PhoneNumberField(region="NG", blank=True, null=True, unique=True)
+    phone_number = PhoneNumberField(blank=True, null=True, unique=True, region="NG")
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []
@@ -45,4 +46,19 @@ class User(AbstractUser):
     def __str__(self) -> str:
         return self.email
 
-    objects = UserManager()
+    @property
+    def full_name(self):
+        return f"{self.first_name} {self.last_name}".strip()
+
+    objects = UserManager()  # type: ignore
+
+
+class Profile(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="profile")
+    profile_pic = models.ImageField(upload_to="images/", default="default_profile.png")
+    state = models.ForeignKey(State, on_delete=models.SET_NULL, null=True, blank=True)
+    lga = models.ForeignKey(LGA, on_delete=models.SET_NULL, null=True, blank=True)
+    address = models.TextField(blank=True, null=True)
+
+    def __str__(self) -> str:
+        return f"{self.user.email}'s profile"
