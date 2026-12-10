@@ -50,7 +50,7 @@ class User(AbstractUser):
     def full_name(self):
         return f"{self.first_name} {self.last_name}".strip()
 
-    objects = UserManager()  # type: ignore
+    objects = UserManager()
 
 
 class Profile(models.Model):
