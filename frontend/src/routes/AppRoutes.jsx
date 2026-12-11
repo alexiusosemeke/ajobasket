@@ -10,10 +10,15 @@ import { PackagesPage } from "../pages/PackagesPage.jsx";
 import {
   CustomerDashboardLayout,
   DashboardOverviewPage,
-  DashboardProfilePage,
   DashboardRouteError,
-  DashboardSectionPage,
 } from "../components/dashboard/DashboardShell.jsx";
+import { MyFoodPlansPage, FoodPlanDetailsPage } from "../pages/dashboard/MyFoodPlansPage.jsx";
+import { ExplorePackagesPage, PackageDetailsPage } from "../pages/dashboard/ExplorePackagesPage.jsx";
+import { ContributionsPage, ContributionDetailsPage } from "../pages/dashboard/ContributionsPage.jsx";
+import { FulfilmentPage } from "../pages/dashboard/FulfilmentPage.jsx";
+import { ProfileSettingsPage } from "../pages/dashboard/ProfileSettingsPage.jsx";
+import { NotificationsPage } from "../pages/dashboard/NotificationsPage.jsx";
+import { HelpCentrePage } from "../pages/dashboard/HelpCentrePage.jsx";
 import { requireCustomerSession } from "./dashboardLoader.js";
 import { LoginPage } from "../pages/auth/LoginPage.jsx";
 import { PasswordResetPage } from "../pages/auth/PasswordResetPage.jsx";
@@ -38,7 +43,7 @@ export const router = createBrowserRouter([
       { path: "faq", loader: getFaqItems, element: <FaqPage /> },
       { path: "auth/login", element: <LoginPage /> },
       { path: "auth/signup", element: <SignupPage /> },
-      { path: "auth/verify-email/:key", element: <VerifyEmailPage /> },
+      { path: "auth/verify-email", element: <VerifyEmailPage /> },
       { path: "auth/password/reset", element: <PasswordResetRequestPage /> },
       { path: "auth/password/reset/:key", element: <PasswordResetPage /> },
       { path: "*", element: <NotFoundPage /> },
@@ -57,52 +62,53 @@ export const router = createBrowserRouter([
       },
       {
         path: "plans",
-        element: (
-          <DashboardSectionPage
-            description="Review the food packages your household has chosen."
-            icon="package"
-            title="My Food Plans"
-          />
-        ),
+        element: <MyFoodPlansPage />,
         handle: { dashboardTitle: "My Food Plans" },
       },
       {
+        path: "plans/:planId",
+        element: <FoodPlanDetailsPage />,
+        handle: { dashboardTitle: "Food Plan Details" },
+      },
+      {
+        path: "packages",
+        element: <ExplorePackagesPage />,
+        handle: { dashboardTitle: "Explore Packages" },
+      },
+      {
+        path: "packages/:packageId",
+        element: <PackageDetailsPage />,
+        handle: { dashboardTitle: "Package Details" },
+      },
+      {
         path: "contributions",
-        element: (
-          <DashboardSectionPage
-            description="Keep track of contributions made towards your food plans."
-            icon="receipt"
-            title="Contributions"
-          />
-        ),
+        element: <ContributionsPage />,
         handle: { dashboardTitle: "Contributions" },
       },
       {
+        path: "contributions/:contributionId",
+        element: <ContributionDetailsPage />,
+        handle: { dashboardTitle: "Contribution Details" },
+      },
+      {
         path: "fulfilment",
-        element: (
-          <DashboardSectionPage
-            description="Follow delivery and collection updates for your provisions."
-            icon="truck"
-            title="Fulfilment"
-          />
-        ),
+        element: <FulfilmentPage />,
         handle: { dashboardTitle: "Fulfilment" },
       },
       {
         path: "notifications",
-        element: (
-          <DashboardSectionPage
-            description="Important updates about your account and food plans will appear here."
-            icon="bell"
-            title="Notifications"
-          />
-        ),
+        element: <NotificationsPage />,
         handle: { dashboardTitle: "Notifications" },
       },
       {
         path: "profile",
-        element: <DashboardProfilePage />,
+        element: <ProfileSettingsPage />,
         handle: { dashboardTitle: "Profile & Settings" },
+      },
+      {
+        path: "help",
+        element: <HelpCentrePage />,
+        handle: { dashboardTitle: "Help Centre" },
       },
     ],
   },

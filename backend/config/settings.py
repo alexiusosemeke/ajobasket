@@ -106,6 +106,8 @@ ACCOUNT_SIGNUP_FIELDS = [
 ACCOUNT_SIGNUP_FORM_CLASS = "accounts.forms.HeadlessSignupForm"
 ACCOUNT_UNIQUE_EMAIL = True
 ACCOUNT_EMAIL_VERIFICATION = "mandatory"
+ACCOUNT_EMAIL_VERIFICATION_BY_CODE_ENABLED = True
+ACCOUNT_EMAIL_VERIFICATION_SUPPORTS_RESEND = True
 
 # Browser requests use Django session cookies and CSRF protection. The app
 # client continues to use allauth's session-token flow.
@@ -113,7 +115,6 @@ HEADLESS_ONLY = True
 HEADLESS_CLIENTS = ("app", "browser")
 FRONTEND_BASE_URL = os.getenv("FRONTEND_BASE_URL", "").rstrip("/")
 HEADLESS_FRONTEND_URLS = {
-    "account_confirm_email": f"{FRONTEND_BASE_URL}/auth/verify-email/{{key}}",
     "account_reset_password": f"{FRONTEND_BASE_URL}/auth/password/reset",
     "account_reset_password_from_key": f"{FRONTEND_BASE_URL}/auth/password/reset/{{key}}",
     "account_signup": f"{FRONTEND_BASE_URL}/auth/signup",
@@ -152,21 +153,12 @@ CORS_ALLOW_HEADERS = (
 )
 CORS_ALLOW_CREDENTIALS = True
 
-CSRF_COOKIE_HTTPONLY = True
-_cookie_secure = os.getenv("DJANGO_COOKIE_SECURE", "false").lower() in {
-    "1",
-    "true",
-    "yes",
-}
-CSRF_COOKIE_SECURE = _cookie_secure
-SESSION_COOKIE_SECURE = _cookie_secure
-_cookie_samesite = os.getenv("DJANGO_COOKIE_SAMESITE", "Lax")
-CSRF_COOKIE_SAMESITE = _cookie_samesite
-SESSION_COOKIE_SAMESITE = _cookie_samesite
-_cookie_domain = os.getenv("DJANGO_COOKIE_DOMAIN")
-if _cookie_domain:
-    CSRF_COOKIE_DOMAIN = _cookie_domain
-    SESSION_COOKIE_DOMAIN = _cookie_domain
+CSRF_COOKIE_HTTPONLY = False
+CSRF_COOKIE_SECURE = False
+SESSION_COOKIE_SECURE = False
+CSRF_COOKIE_SAMESITE = "Lax"
+SESSION_COOKIE_SAMESITE = "Lax"
+SESSION_COOKIE_HTTPONLY = True
 
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases

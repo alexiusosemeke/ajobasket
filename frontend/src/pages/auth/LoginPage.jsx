@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { yupResolver } from "@hookform/resolvers/yup";
+import { useForm } from "react-hook-form";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import * as yup from "yup";
 import {
   AuthField,
   AuthHeading,
@@ -7,35 +9,61 @@ import {
   AuthNotice,
 } from "../../components/auth/AuthLayout.jsx";
 import { useAuthAction } from "../../hooks/useAuthAction.js";
-import { authService } from "../../services/authService.js";
+import { authErrorMessage, authService } from "../../services/authService.js";
+
+const loginSchema = yup.object({
+  email: yup
+    .string()
+    .trim()
+    .email("Enter a valid email address.")
+    .required("Enter your email address."),
+  password: yup.string().required("Enter your password."),
+});
 
 export function LoginPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const [notice, setNotice] = useState("");
-  const { busy, error, run } = useAuthAction();
+  const { busy, error, run, setError } = useAuthAction();
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
+    resolver: yupResolver(loginSchema),
+    mode: "onTouched",
+  });
 
-  async function handleSubmit(event) {
-    event.preventDefault();
-    setNotice("");
-    const formData = new FormData(event.currentTarget);
+  async function submitLogin(values) {
     const result = await run(() =>
-      authService.signIn(formData.get("email"), formData.get("password")),
+      authService.signIn(values.email, values.password),
     );
 
     if (!result) {
       return;
     }
+    if (result.errors?.length) {
+      setError(authErrorMessage({ response: { data: result } }));
+      return;
+    }
+    const requestedReturnTo = searchParams.get("returnTo");
+    const safeReturnTo = requestedReturnTo?.startsWith("/account") && !requestedReturnTo.startsWith("//")
+      ? requestedReturnTo
+      : "/account";
+
     if (result.meta?.is_authenticated) {
-      const returnTo = searchParams.get("returnTo");
-      const safeReturnTo = returnTo?.startsWith("/account") && !returnTo.startsWith("//")
-        ? returnTo
-        : "/account";
       navigate(safeReturnTo, { replace: true });
     } else {
-      setNotice(
-        "Your email still needs confirmation. Follow the link we sent to your inbox, then sign in.",
+      const verificationPending = result.data?.flows?.some(
+        (flow) => flow.id === "verify_email" && flow.is_pending,
       );
+      if (verificationPending) {
+        navigate(
+          `/auth/verify-email?email=${encodeURIComponent(values.email)}&returnTo=${encodeURIComponent(safeReturnTo)}`,
+          { replace: true },
+        );
+      } else {
+        setError("We couldn't complete sign-in. Please check your details and try again.");
+      }
     }
   }
 
@@ -46,14 +74,15 @@ export function LoginPage() {
         description="Sign in to pick up where your household plans left off."
       />
       <AuthNotice error>{error}</AuthNotice>
-      <AuthNotice>{notice}</AuthNotice>
-      <form className="auth-form" onSubmit={handleSubmit}>
+      <form className="auth-form" noValidate onSubmit={handleSubmit(submitLogin)}>
         <AuthField
           autoComplete="email"
           id="login-email"
           label="Email address"
           name="email"
           type="email"
+          error={errors.email?.message}
+          {...register("email")}
         />
         <AuthField
           autoComplete="current-password"
@@ -61,6 +90,8 @@ export function LoginPage() {
           label="Password"
           name="password"
           type="password"
+          error={errors.password?.message}
+          {...register("password")}
         />
         <div className="auth-form-meta">
           <Link to="/auth/password/reset">Forgot password?</Link>

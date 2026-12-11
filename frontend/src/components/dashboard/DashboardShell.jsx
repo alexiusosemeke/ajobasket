@@ -117,7 +117,7 @@ const navigationSections = [
     items: [
       { to: "/account", label: "Overview", icon: "dashboard" },
       { to: "/account/plans", label: "My Food Plans", icon: "package" },
-      { to: "/packages", label: "Explore Packages", icon: "basket" },
+      { to: "/account/packages", label: "Explore Packages", icon: "basket" },
       { to: "/account/contributions", label: "Contributions", icon: "receipt" },
       { to: "/account/fulfilment", label: "Fulfilment", icon: "truck" },
     ],
@@ -135,7 +135,7 @@ const navigationSections = [
         label: "Profile & Settings",
         icon: "user",
       },
-      { to: "/faq", label: "Help Centre", icon: "question" },
+      { to: "/account/help", label: "Help Centre", icon: "question" },
     ],
   },
 ];
@@ -211,43 +211,88 @@ export function DashboardOverviewPage() {
 
   return (
     <div className="dashboard-page">
-      <header className="dashboard-page-title-row">
+      <header className="dashboard-overview-heading">
         <div>
+          <p className="dashboard-eyebrow">MY AJOBASKET</p>
           <h2>Welcome back, {name}</h2>
-          <p>Here’s where you can keep your household food plans in view.</p>
+          <p>Your contributions, plan progress, and cohort at a glance.</p>
         </div>
+        <DashboardButton icon="basket" to="/account/packages" variant="secondary">
+          Explore packages
+        </DashboardButton>
       </header>
-      <div className="dashboard-overview-grid">
-        <DashboardCard className="dashboard-empty-plan" tone="cream">
-          <span aria-hidden="true" className="dashboard-empty-plan-icon">
-            <Icon name="basket" size={24} />
-          </span>
-          <div>
-            <h2>Your first food plan starts here</h2>
-            <p>
-              Explore the package catalogue and choose provisions that fit your
-              household. Your plan and contribution details will appear here
-              when they’re available.
-            </p>
+
+      <section aria-label="Account summary" className="dashboard-finance-summary">
+        <DashboardCard className="dashboard-finance-total" tone="forest">
+          <div className="dashboard-finance-total-heading">
+            <span>My contributions</span>
+            <Icon name="receipt" size={19} />
           </div>
-          <DashboardButton icon="arrow" to="/packages">
-            Explore food packages
-          </DashboardButton>
+          <p className="dashboard-finance-total-value">—</p>
+          <p className="dashboard-finance-total-caption">
+            No contribution records have been added yet.
+          </p>
+          <Link className="dashboard-finance-total-link" to="/account/contributions">
+            View contribution history <Icon name="arrow" size={15} />
+          </Link>
         </DashboardCard>
+
+        <DashboardCard className="dashboard-finance-cohort" title="Current cohort">
+          <div className="dashboard-finance-stat-line">
+            <strong>Not joined</strong>
+            <DashboardStatus status="neutral">No active cohort</DashboardStatus>
+          </div>
+          <p className="dashboard-muted">
+            Your cohort name and contribution period will appear here when one is
+            available to join.
+          </p>
+          <Link className="dashboard-text-link" to="/account/packages">
+            Explore food plans <Icon name="arrow" size={15} />
+          </Link>
+        </DashboardCard>
+
+        <DashboardCard className="dashboard-finance-plan" title="Plan progress">
+          <div className="dashboard-finance-stat-line">
+            <strong>—</strong>
+            <DashboardStatus status="neutral">No active plan</DashboardStatus>
+          </div>
+          <p className="dashboard-muted">
+            Choose a confirmed package to see your target and progress.
+          </p>
+          <Link className="dashboard-text-link" to="/account/plans">
+            My food plans <Icon name="arrow" size={15} />
+          </Link>
+        </DashboardCard>
+      </section>
+
+      <div className="dashboard-overview-grid dashboard-finance-lower">
+        <DashboardCard
+          className="dashboard-contribution-activity"
+          description="A view of your contributions over time will appear when account records are available."
+          title="Contribution activity"
+        >
+          <div aria-label="No contribution activity recorded" className="dashboard-empty-chart" role="img">
+            <span className="dashboard-empty-chart-line" />
+            <span className="dashboard-empty-chart-message">
+              No contribution activity to chart yet
+            </span>
+          </div>
+        </DashboardCard>
+
         <aside className="dashboard-overview-stack">
-          <DashboardCard
-            description="Your selected packages and their schedules will be listed here."
-            title="My Food Plans"
-          >
-            <DashboardStatus status="neutral">No plan data yet</DashboardStatus>
+          <DashboardCard title="Next contribution">
+            <p className="dashboard-finance-next-value">No schedule yet</p>
+            <p className="dashboard-muted">
+              Contribution dates will be shown once a plan and cohort are available.
+            </p>
           </DashboardCard>
-          <DashboardCard
-            description="Payment records and delivery or collection updates will appear here."
-            title="Your activity"
-          >
-            <Link className="dashboard-text-link" to="/account/contributions">
-              View contributions and fulfilment
-              <Icon name="arrow" size={16} />
+          <DashboardCard title="Fulfilment">
+            <DashboardStatus status="neutral">No fulfilment updates</DashboardStatus>
+            <p className="dashboard-muted">
+              Confirmed delivery or collection information will appear here.
+            </p>
+            <Link className="dashboard-text-link" to="/account/fulfilment">
+              View fulfilment <Icon name="arrow" size={15} />
             </Link>
           </DashboardCard>
         </aside>

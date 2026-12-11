@@ -42,7 +42,8 @@ return to the right pages. Replace the console email backend with a real
 delivery service before enabling real user registration.
 
 The React app provides `/auth/login`, `/auth/signup`,
-`/auth/verify-email/:key`, `/auth/password/reset`, and
+`/auth/verify-email` for entering an email verification code,
+`/auth/password/reset`, and
 `/auth/password/reset/:key` for the allauth email flows, plus `/account` for
 the signed-in user's account details. Set `VITE_API_BASE_URL` to the backend
 origin when it is not available at `http://localhost:8000`.

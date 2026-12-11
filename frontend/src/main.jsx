@@ -5,9 +5,12 @@ import "./index.css";
 import "./ledger.css";
 import "./components/dashboard/dashboard.css";
 import { router } from "./routes/AppRoutes.jsx";
+import { AuthProvider } from "./contexts/AuthContext.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <RouterProvider router={router} />
+    <AuthProvider>
+      <RouterProvider router={router} />
+    </AuthProvider>
   </StrictMode>,
 );

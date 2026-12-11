@@ -46,6 +46,7 @@ export function AuthField({
   id,
   label,
   name,
+  error,
   type = "text",
   ...props
 }) {
@@ -53,6 +54,8 @@ export function AuthField({
     <label className="auth-field" htmlFor={id}>
       <span>{label}</span>
       <input
+        aria-describedby={error ? `${id}-error` : undefined}
+        aria-invalid={error ? "true" : undefined}
         autoComplete={autoComplete}
         id={id}
         name={name}
@@ -60,6 +63,11 @@ export function AuthField({
         type={type}
         {...props}
       />
+      {error && (
+        <span className="auth-field-error" id={`${id}-error`} role="alert">
+          {error}
+        </span>
+      )}
     </label>
   );
 }

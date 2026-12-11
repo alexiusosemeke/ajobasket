@@ -1829,6 +1829,17 @@ html.has-scroll-reveal .ledger-steps li.is-visible {
   outline-offset: 2px;
 }
 
+.auth-field input[aria-invalid="true"] {
+  border-color: #a33a2b;
+}
+
+.auth-field-error {
+  color: #8f2f23;
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
 .auth-form-meta {
   display: flex;
   justify-content: flex-end;
@@ -1837,11 +1848,29 @@ html.has-scroll-reveal .ledger-steps li.is-visible {
 }
 
 .auth-form-meta a,
-.auth-switch a {
+.auth-switch a,
+.auth-text-button {
   color: var(--color-brand-light);
   text-decoration: underline;
   text-decoration-color: var(--color-accent);
   text-underline-offset: 0.22em;
+}
+
+.auth-text-button {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.auth-text-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.auth-verification-resend {
+  justify-content: center;
 }
 
 .auth-submit {

@@ -8,7 +8,7 @@ import {
   useRouteError,
 } from "react-router-dom";
 import { BrandMark, Icon } from "./Icon.jsx";
-import { authService } from "../services/authService.js";
+import authService from "../services/authService.js";
 
 const navigation = [
   { to: "/how-it-works", label: "How it works" },
@@ -158,9 +158,7 @@ export function SiteLayout() {
                 Ajo<span>Basket</span>
               </span>
             </Link>
-            <p>
-              A clearer way to plan for essential food provisions.
-            </p>
+            <p>A clearer way to plan for essential food provisions.</p>
           </div>
           <div className="ledger-footer-links">
             <h2>Explore</h2>

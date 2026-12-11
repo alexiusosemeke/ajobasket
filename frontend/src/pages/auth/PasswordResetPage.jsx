@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   AuthField,
@@ -7,13 +7,39 @@ import {
   AuthNotice,
 } from "../../components/auth/AuthLayout.jsx";
 import { useAuthAction } from "../../hooks/useAuthAction.js";
-import { authService } from "../../services/authService.js";
+import { authErrorMessage, authService } from "../../services/authService.js";
 
 export function PasswordResetPage() {
   const { key } = useParams();
   const navigate = useNavigate();
   const [notice, setNotice] = useState("");
+  const [keyCheck, setKeyCheck] = useState({ key, checking: true, error: "" });
   const { busy, error, run, setError } = useAuthAction();
+
+  const checkingKey = keyCheck.key !== key || keyCheck.checking;
+  const keyError = keyCheck.key === key ? keyCheck.error : "";
+
+  useEffect(() => {
+    let active = true;
+    authService
+      .getPasswordResetInfo(key)
+      .then(() => {
+        if (active) setKeyCheck({ key, checking: false, error: "" });
+      })
+      .catch((requestError) => {
+        if (active) {
+          setKeyCheck({
+            key,
+            checking: false,
+            error: authErrorMessage(requestError),
+          });
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [key]);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -42,9 +68,10 @@ export function PasswordResetPage() {
         title="Choose a new password."
         description="Use a strong password you haven’t used on AjoBasket before."
       />
-      <AuthNotice error>{error}</AuthNotice>
+      {checkingKey && <AuthNotice>Checking your reset link…</AuthNotice>}
+      <AuthNotice error>{keyError || error}</AuthNotice>
       <AuthNotice>{notice}</AuthNotice>
-      {!notice && (
+      {!checkingKey && !keyError && !notice && (
         <form className="auth-form" onSubmit={handleSubmit}>
           <AuthField
             autoComplete="new-password"
@@ -67,7 +94,7 @@ export function PasswordResetPage() {
           </button>
         </form>
       )}
-      {notice && (
+      {(notice || keyError) && (
         <Link className="ledger-button auth-submit" to="/auth/login">
           Sign in
         </Link>
