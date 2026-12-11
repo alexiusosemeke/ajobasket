@@ -36,11 +36,8 @@ apiClient.interceptors.request.use(async (config) => {
 });
 
 apiClient.interceptors.response.use((response) => {
-  if (response.config.url?.includes("/_allauth/browser/v1/auth/")) {
-    // Successful login, signup, and verification flows can rotate Django's
-    // CSRF secret; fetch a fresh masked token before the next write request.
+  if (response.config.url?.includes("/api/auth/browser/v1/auth/")) {
     csrfToken = undefined;
   }
   return response;
 });
-

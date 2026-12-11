@@ -1,6 +1,6 @@
 import { apiClient } from "./apiClient.js";
 
-const allauthBasePath = "/_allauth/browser/v1";
+const allauthBasePath = "/api/auth/browser/v1";
 
 export class AuthApiError extends Error {
   constructor(message, errors = []) {
@@ -25,7 +25,10 @@ function toAuthApiError(error) {
   const payload = error?.response?.data;
   const errors = Array.isArray(payload?.errors) ? payload.errors : [];
   const message =
-    errors.map(({ message: errorMessage }) => errorMessage).filter(Boolean).join(" ") ||
+    errors
+      .map(({ message: errorMessage }) => errorMessage)
+      .filter(Boolean)
+      .join(" ") ||
     payload?.detail ||
     payload?.message ||
     (error?.response
@@ -35,7 +38,10 @@ function toAuthApiError(error) {
   return new AuthApiError(message, errors);
 }
 
-async function request(endpoint, { method = "POST", data, headers = {}, allowStatuses = [] } = {}) {
+async function request(
+  endpoint,
+  { method = "POST", data, headers = {}, allowStatuses = [] } = {},
+) {
   try {
     const response = await apiClient({
       url: `${allauthBasePath}/${endpoint}`,
@@ -112,4 +118,3 @@ export const authService = {
 
   getCurrentUser,
 };
-
