@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "accounts",
     "core",
     "packages",
+    "subscriptions",
 ]
 
 MIDDLEWARE = [
