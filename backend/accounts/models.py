@@ -59,6 +59,7 @@ class Profile(models.Model):
     state = models.ForeignKey(State, on_delete=models.SET_NULL, null=True, blank=True)
     lga = models.ForeignKey(LGA, on_delete=models.SET_NULL, null=True, blank=True)
     address = models.TextField(blank=True, null=True)
+    is_verified = models.BooleanField(default=False)
 
     def __str__(self) -> str:
         return f"{self.user.email}'s profile"

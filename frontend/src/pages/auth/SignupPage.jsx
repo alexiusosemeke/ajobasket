@@ -6,10 +6,11 @@ import {
   AuthField,
   AuthHeading,
   AuthLayout,
-  AuthNotice,
 } from "../../components/auth/AuthLayout.jsx";
 import { useAuthAction } from "../../hooks/useAuthAction.js";
 import { authErrorMessage, authService } from "../../services/authService.js";
+import { useAuthToast } from "../../hooks/useAuthToast.js";
+import { useAuth } from "../../hooks/useAuth.js";
 
 const signupSchema = yup.object({
   first_name: yup.string().trim().required("Enter your first name."),
@@ -31,7 +32,9 @@ const signupSchema = yup.object({
 
 export function SignupPage() {
   const navigate = useNavigate();
-  const { busy, error, run, setError } = useAuthAction();
+  const { busy, run } = useAuthAction({ toastErrors: true });
+  const { showToast } = useAuthToast();
+  const { setUser } = useAuth();
   const {
     register,
     handleSubmit,
@@ -53,13 +56,32 @@ export function SignupPage() {
     if (!result) {
       return;
     }
+    if (result.httpStatus === 409) {
+      let currentUser;
+      try {
+        currentUser = await authService.getCurrentUser();
+      } catch {
+        showToast({ title: "Couldn't check your session", description: "Please try creating your account again.", tone: "error" });
+        return;
+      }
+      if (currentUser) {
+        setUser(currentUser);
+        showToast({ title: "You’re already signed in", description: "Taking you to your AjoBasket account.", tone: "success" });
+        navigate("/account", { replace: true });
+      } else {
+        showToast({ title: "Unable to create account", description: authErrorMessage({ response: { status: 409 } }), tone: "error" });
+      }
+      return;
+    }
     if (result.errors?.length) {
-      setError(authErrorMessage({ response: { data: result } }));
+      showToast({ title: "Unable to create account", description: authErrorMessage({ response: { data: result } }), tone: "error" });
       return;
     }
     if (result.meta?.is_authenticated) {
+      showToast({ title: "Account created", description: "Welcome to AjoBasket.", tone: "success" });
       navigate("/account");
     } else {
+      showToast({ title: "Check your email", description: "We sent you a verification code to finish creating your account.", tone: "success" });
       navigate(
         `/auth/verify-email?email=${encodeURIComponent(values.email)}`,
       );
@@ -72,7 +94,6 @@ export function SignupPage() {
         title="Start with a plan."
         description="Create an account to plan ahead for the food your household needs."
       />
-      <AuthNotice error>{error}</AuthNotice>
       <form className="auth-form" noValidate onSubmit={handleSubmit(submitSignup)}>
         <div className="auth-name-fields">
           <AuthField
@@ -108,6 +129,7 @@ export function SignupPage() {
           minLength={8}
           name="password"
           type="password"
+          toggleVisibility
           error={errors.password?.message}
           {...register("password")}
         />
@@ -118,11 +140,12 @@ export function SignupPage() {
           minLength={8}
           name="password-confirmation"
           type="password"
+          toggleVisibility
           error={errors["password-confirmation"]?.message}
           {...register("password-confirmation")}
         />
-        <button className="auth-submit ledger-button" disabled={busy} type="submit">
-          {busy ? "Creating account…" : "Create account"}
+        <button aria-busy={busy} className="auth-submit ledger-button" disabled={busy} type="submit">
+          {busy ? <><span className="auth-submit-spinner" aria-hidden="true" /> Creating account…</> : "Create account"}
         </button>
       </form>
       <p className="auth-switch">

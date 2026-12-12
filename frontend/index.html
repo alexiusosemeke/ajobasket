@@ -10,6 +10,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#faf9f5" />
     <title>AjoBasket — Plan food provisions over time</title>
+    <style>
+      :root { --ajo-loader-ink: #183b2b; --ajo-loader-accent: #d58a42; --ajo-loader-accent-dark: #96571f; --ajo-loader-paper: #faf9f5; }
+      #site-preloader { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: var(--ajo-loader-paper); color: var(--ajo-loader-ink); opacity: 1; transition: opacity 380ms ease, visibility 380ms ease; }
+      #site-preloader.is-hidden { visibility: hidden; opacity: 0; pointer-events: none; }
+      .site-preloader-content { display: grid; justify-items: center; gap: 1.35rem; padding: 2rem; text-align: center; }
+      .site-preloader-brand { display: flex; align-items: center; gap: .65rem; font: 750 1.35rem/1 Inter, system-ui, sans-serif; letter-spacing: -.055em; }
+      .site-preloader-brand > span > span { color: var(--ajo-loader-accent-dark); }
+      .site-preloader-mark { width: 2.2rem; height: 2.2rem; color: var(--ajo-loader-ink); }
+      .site-preloader-basket { display: grid; width: 5.5rem; height: 5.5rem; place-items: center; border: 1px solid #e8e6dc; border-radius: 50%; background: #f1f0e8; animation: ajo-basket-float 1.25s ease-in-out infinite; }
+      .site-preloader-basket svg { width: 2.75rem; height: 2.75rem; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.5; }
+      .site-preloader-progress { width: 7.25rem; height: 3px; overflow: hidden; border-radius: 99px; background: #e6e5dc; }
+      .site-preloader-progress::after { display: block; width: 42%; height: 100%; border-radius: inherit; background: var(--ajo-loader-accent); content: ""; animation: ajo-loader-progress 1.15s ease-in-out infinite; }
+      .site-preloader-label { margin: -.8rem 0 0; color: #68766d; font: 500 .78rem/1.4 Inter, system-ui, sans-serif; letter-spacing: .01em; }
+      @keyframes ajo-basket-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+      @keyframes ajo-loader-progress { 0% { transform: translateX(-105%); } 100% { transform: translateX(245%); } }
+      @media (prefers-reduced-motion: reduce) { #site-preloader, .site-preloader-basket, .site-preloader-progress::after { animation: none; transition-duration: 1ms; } }
+    </style>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -19,7 +36,28 @@
     />
   </head>
   <body>
+    <div id="site-preloader" role="status" aria-label="Loading AjoBasket">
+      <div class="site-preloader-content">
+        <div class="site-preloader-brand">
+          <svg class="site-preloader-mark" viewBox="0 0 34 34" aria-hidden="true">
+            <path d="M7 14.5h20l-2.1 14H9.1L7 14.5Z" fill="currentColor" opacity=".13" />
+            <path d="M7 14.5h20l-2.1 14H9.1L7 14.5ZM11.5 14.5 17 6l5.5 8.5M13 18.5l.8 6M21 18.5l-.8 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="27.5" cy="8" r="2.5" fill="var(--ajo-loader-accent)" />
+          </svg>
+          <span>Ajo<span>Basket</span></span>
+        </div>
+        <div class="site-preloader-basket" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="m4 10 1.4 9h13.2l1.4-9H4Z" />
+            <path d="m8 10 4-6 4 6M9 13l.5 3M15 13l-.5 3" />
+          </svg>
+        </div>
+        <div class="site-preloader-progress" aria-hidden="true"></div>
+        <p class="site-preloader-label">Gathering your basket…</p>
+      </div>
+    </div>
     <div id="root"></div>
+    <script>document.documentElement.dataset.loaderStartedAt = String(Date.now());</script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

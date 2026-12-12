@@ -5,10 +5,12 @@ const AUTH_URL = "/_allauth/browser/v1/auth";
 async function postAuth(endpoint, data) {
   await authService.getCsrfCookie();
   const response = await api.post(endpoint, data, {
-    // allauth uses 401 with a response body for flows that remain unauthenticated.
-    validateStatus: (status) => (status >= 200 && status < 300) || status === 401,
+    // allauth uses 401 for pending unauthenticated flows and 409 when a session
+    // already exists. Keep both response bodies available to the auth pages.
+    validateStatus: (status) =>
+      (status >= 200 && status < 300) || status === 401 || status === 409,
   });
-  return response.data;
+  return { ...response.data, httpStatus: response.status };
 }
 
 export function authErrorMessage(error) {
@@ -20,6 +22,11 @@ export function authErrorMessage(error) {
 
   const detail = data?.detail || data?.message;
   if (typeof detail === "string") return detail;
+  const status = error?.response?.status;
+  if (status === 401) return "Your email or password was not accepted. Check your details and try again.";
+  if (status === 403) return "Sign up is currently unavailable. Please contact support for help.";
+  if (status === 409) return "There is already an active account session in this browser.";
+  if (status === 400) return "Some of the information is invalid. Check the form and try again.";
   if (typeof error?.message === "string" && error.message) return error.message;
   return "Something went wrong. Please try again.";
 }

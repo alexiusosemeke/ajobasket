@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 
 from corsheaders.defaults import default_headers
-from django.conf.global_settings import SECURE_CONTENT_TYPE_NOSNIFF
+from django.conf.global_settings import SECURE_CONTENT_TYPE_NOSNIFF, DEFAULT_AUTO_FIELD, MEDIA_URL, MEDIA_ROOT
 from dotenv import load_dotenv
 from requests import options
 
@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "api",
     "accounts",
     "core",
+    "packages",
 ]
 
 MIDDLEWARE = [
@@ -56,6 +57,7 @@ MIDDLEWARE = [
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = 'SAMEORIGIN'
 
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 ROOT_URLCONF = "config.urls"
 
@@ -223,3 +225,6 @@ DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "AjoBasket <no-reply@localh
 # Model settings
 
 AUTH_USER_MODEL = "accounts.User"
+
+MEDIA_URL = '/media/'
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
