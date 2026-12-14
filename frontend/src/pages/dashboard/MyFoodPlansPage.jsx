@@ -7,7 +7,7 @@ import {
 
 export function MyFoodPlansPage() {
   return (
-    <div className="dashboard-page">
+    <div className="space-y-6">
       <DashboardPageHeading
         action={
           <DashboardButton icon="basket" to="/account/packages" variant="secondary">
@@ -25,8 +25,8 @@ export function MyFoodPlansPage() {
         status="Plan records unavailable"
         title="Your food plans will appear here"
       />
-      <DashboardCard className="dashboard-plan-detail-note" title="Plan details">
-        <p className="dashboard-muted">
+      <DashboardCard title="Plan details">
+        <p className="max-w-3xl text-sm text-dashboard-copy">
           Once plan records are available, each plan can show its confirmed package
           contents, total price, contribution progress, remaining contributions,
           schedule, and current status.
@@ -39,7 +39,7 @@ export function MyFoodPlansPage() {
 export function FoodPlanDetailsPage() {
   const { planId } = useParams();
   return (
-    <div className="dashboard-page">
+    <div>
       <DashboardPageHeading
         description="A detailed view of your selected food plan."
         title="Food plan details"

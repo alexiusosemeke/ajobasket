@@ -1,124 +1,22 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
+import { motion, MotionConfig, useReducedMotion } from "motion/react";
 import {
   isRouteErrorResponse,
-  Link,
   Outlet,
   useLoaderData,
-  useMatches,
+  useLocation,
   useNavigate,
-  useOutletContext,
   useRouteError,
 } from "react-router-dom";
-import { DashboardSidebar, DashboardTopbar } from "./DashboardNavigation.jsx";
-import {
-  DashboardButton,
-  DashboardCard,
-  DashboardStatus,
-} from "./DashboardPrimitives.jsx";
 import { authErrorMessage, authService } from "../../services/authService.js";
-import { Icon } from "../Icon.jsx";
-
-function displayName(user) {
-  const name = [user?.first_name, user?.last_name]
-    .filter(Boolean)
-    .join(" ")
-    .trim();
-  return name || user?.email?.split("@")[0] || "there";
-}
-
-function initials(name) {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0].toUpperCase())
-    .join("");
-}
-
-function DashboardProfileMenu({ user, onSignOut, signingOut, error }) {
-  const menuRef = useRef(null);
-  const name = displayName(user);
-
-  function closeMenu() {
-    if (menuRef.current) {
-      menuRef.current.open = false;
-    }
-  }
-
-  return (
-    <details className="dashboard-user-menu" ref={menuRef}>
-      <summary
-        aria-label={`Profile options for ${name}`}
-        className="dashboard-user-menu-trigger"
-      >
-        <span aria-hidden="true" className="dashboard-avatar">
-          {initials(name)}
-        </span>
-        <span className="dashboard-user-menu-name">{name}</span>
-        <Icon
-          className="dashboard-user-menu-chevron"
-          name="chevron-down"
-          size={16}
-        />
-      </summary>
-      <div className="dashboard-user-menu-panel">
-        <div className="dashboard-user-menu-identity">
-          <strong>{name}</strong>
-          <span>{user.email}</span>
-        </div>
-        <Link
-          className="dashboard-user-menu-link"
-          onClick={closeMenu}
-          to="/account/profile"
-        >
-          <Icon name="user" size={17} />
-          Profile &amp; Settings
-        </Link>
-        <button
-          className="dashboard-user-menu-logout"
-          disabled={signingOut}
-          onClick={onSignOut}
-          type="button"
-        >
-          <Icon name="close" size={17} />
-          {signingOut ? "Signing out…" : "Sign out"}
-        </button>
-        {error && (
-          <p className="dashboard-user-menu-error" role="alert">
-            {error}
-          </p>
-        )}
-      </div>
-    </details>
-  );
-}
-
-function DashboardSidebarProfile({ user }) {
-  const name = displayName(user);
-
-  return (
-    <Link
-      aria-label={`Profile and settings for ${name}`}
-      className="dashboard-sidebar-profile"
-      title={name}
-      to="/account/profile"
-    >
-      <span aria-hidden="true" className="dashboard-avatar">
-        {initials(name)}
-      </span>
-      <span className="dashboard-sidebar-profile-copy">
-        <strong>{name}</strong>
-        <span>{user.email}</span>
-      </span>
-    </Link>
-  );
-}
+import { DashboardHeader, DashboardSidebar } from "./DashboardNavigation.jsx";
+import { DashboardButton, DashboardCard } from "./DashboardPrimitives.jsx";
 
 const navigationSections = [
   {
     label: "Your household",
     items: [
-      { to: "/account", label: "Overview", icon: "dashboard" },
+      { to: "/account", label: "Overview", icon: "dashboard", end: true },
       { to: "/account/plans", label: "My Food Plans", icon: "package" },
       { to: "/account/packages", label: "Explore Packages", icon: "basket" },
       { to: "/account/contributions", label: "Contributions", icon: "receipt" },
@@ -128,16 +26,8 @@ const navigationSections = [
   {
     label: "Account",
     items: [
-      {
-        to: "/account/notifications",
-        label: "Notifications",
-        icon: "bell",
-      },
-      {
-        to: "/account/profile",
-        label: "Profile & Settings",
-        icon: "user",
-      },
+      { to: "/account/notifications", label: "Notifications", icon: "bell" },
+      { to: "/account/profile", label: "Profile & Settings", icon: "user" },
       { to: "/account/help", label: "Help Centre", icon: "question" },
     ],
   },
@@ -145,14 +35,12 @@ const navigationSections = [
 
 export function CustomerDashboardLayout() {
   const { user } = useLoaderData();
-  const matches = useMatches();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const reduceMotion = useReducedMotion();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
-  const pageTitle =
-    [...matches].reverse().find((match) => match.handle?.dashboardTitle)?.handle
-      .dashboardTitle ?? "Overview";
 
   async function handleSignOut() {
     setLogoutError("");
@@ -168,99 +56,51 @@ export function CustomerDashboardLayout() {
   }
 
   return (
-    <div
-      className={`dashboard-system dashboard-app-shell${sidebarCollapsed ? " dashboard-app-shell--collapsed" : ""}`}
-    >
-      <DashboardSidebar
-        collapsed={sidebarCollapsed}
-        footer={<DashboardSidebarProfile user={user} />}
-        onToggleCollapse={() => setSidebarCollapsed((collapsed) => !collapsed)}
-        sections={navigationSections}
-      />
-      <div className="dashboard-main-column">
-        <DashboardTopbar
-          title={pageTitle}
-          actions={
-            <>
-              <DashboardButton
-                aria-label="Notifications"
-                className="dashboard-notification-link"
-                icon="bell"
-                to="/account/notifications"
-                variant="quiet"
-              >
-                <span className="dashboard-visually-hidden">Notifications</span>
-              </DashboardButton>
-              <DashboardProfileMenu
-                error={logoutError}
-                onSignOut={handleSignOut}
-                signingOut={signingOut}
-                user={user}
-              />
-            </>
-          }
+    <MotionConfig reducedMotion="user">
+      <div className="flex min-h-screen w-full bg-dashboard-cream font-dashboard-sans text-[15px] leading-relaxed text-dashboard-forest">
+        <a
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-dashboard-forest focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white"
+          href="#dashboard-main"
+        >
+          Skip to content
+        </a>
+
+        <DashboardSidebar
+          collapsed={sidebarCollapsed}
+          onToggleCollapse={() => setSidebarCollapsed((collapsed) => !collapsed)}
+          sections={navigationSections}
         />
-        <main className="dashboard-main" id="dashboard-main">
-          <Outlet context={{ user }} />
-        </main>
+
+        <div className="flex min-w-0 flex-1 flex-col">
+          <DashboardHeader
+            logoutError={logoutError}
+            onSignOut={handleSignOut}
+            sections={navigationSections}
+            signingOut={signingOut}
+            user={user}
+          />
+
+          <main className="flex-1" id="dashboard-main">
+            <motion.div
+              animate={{ opacity: 1, y: 0 }}
+              className="w-full px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
+              initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+              key={pathname}
+              transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+            >
+              <Outlet context={{ user }} />
+            </motion.div>
+          </main>
+
+          <footer className="w-full px-4 pb-8 sm:px-6 lg:px-8">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e3e1d4] pt-5 text-sm text-[#6b746a]">
+              <p>AjoBasket: plan ahead, contribute over time, receive with ease.</p>
+              <span className="text-xs">Plan. Contribute. Receive.</span>
+            </div>
+          </footer>
+        </div>
       </div>
-    </div>
-  );
-}
-
-export function DashboardSectionPage({ title, description, icon = "package" }) {
-  return (
-    <div className="dashboard-page">
-      <header className="dashboard-page-title-row">
-        <div>
-          <h2>{title}</h2>
-          <p>{description}</p>
-        </div>
-      </header>
-      <DashboardCard className="dashboard-section-empty">
-        <span aria-hidden="true" className="dashboard-empty-plan-icon">
-          <Icon name={icon} size={22} />
-        </span>
-        <h3>This section is getting ready</h3>
-        <p>
-          This information will appear here when it is available for your
-          account.
-        </p>
-        <DashboardStatus status="neutral">
-          No account data available yet
-        </DashboardStatus>
-      </DashboardCard>
-    </div>
-  );
-}
-
-export function DashboardProfilePage() {
-  const { user } = useOutletContext();
-  const name = [user.first_name, user.last_name].filter(Boolean).join(" ");
-
-  return (
-    <div className="dashboard-page">
-      <header className="dashboard-page-title-row">
-        <div>
-          <h2>Profile &amp; Settings</h2>
-          <p>Your account details currently available to AjoBasket.</p>
-        </div>
-      </header>
-      <DashboardCard title="Personal details">
-        <dl className="dashboard-profile-list">
-          <div>
-            <dt className="dashboard-muted">Name</dt>
-            <dd className="dashboard-profile-value">
-              {name || "Not provided"}
-            </dd>
-          </div>
-          <div>
-            <dt className="dashboard-muted">Email address</dt>
-            <dd className="dashboard-profile-value">{user.email}</dd>
-          </div>
-        </dl>
-      </DashboardCard>
-    </div>
+    </MotionConfig>
   );
 }
 
@@ -271,11 +111,11 @@ export function DashboardRouteError() {
     : "We couldn’t load your dashboard. Please try again.";
 
   return (
-    <div className="dashboard-system">
-      <div className="dashboard-page">
+    <div className="min-h-screen bg-dashboard-cream font-dashboard-sans text-dashboard-forest">
+      <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
         <DashboardCard title="We couldn’t open your dashboard">
-          <p className="dashboard-muted">{message}</p>
-          <DashboardButton className="dashboard-error-home" to="/">
+          <p className="text-sm text-dashboard-copy">{message}</p>
+          <DashboardButton className="mt-4" to="/">
             Return to AjoBasket
           </DashboardButton>
         </DashboardCard>

@@ -9,7 +9,6 @@ import { NotFoundPage } from "../pages/NotFoundPage.jsx";
 import { PackagesPage } from "../pages/PackagesPage.jsx";
 import {
   CustomerDashboardLayout,
-  // DashboardOverviewPage,
   DashboardRouteError,
 } from "../components/dashboard/DashboardShell.jsx";
 import {

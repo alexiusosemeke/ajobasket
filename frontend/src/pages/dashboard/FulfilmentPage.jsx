@@ -10,7 +10,7 @@ import { Icon } from "../../components/Icon.jsx";
 
 export function FulfilmentPage() {
   return (
-    <div className="dashboard-page">
+    <div className="space-y-6">
       <DashboardPageHeading
         description="See the confirmed delivery or collection details for your plans."
         title="Fulfilment"
@@ -23,20 +23,24 @@ export function FulfilmentPage() {
         title="Delivery and collection updates will appear here"
       />
 
-      <DashboardCard className="dashboard-fulfilment-guidance" title="What you’ll see here">
-        <ul className="dashboard-fulfilment-list">
-          <li>
-            <Icon name="check" size={17} />
-            <span>Confirmed delivery or collection information</span>
+      <DashboardCard title="What you’ll see here">
+        <ul className="mb-4 divide-y divide-dashboard-line">
+          <li className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-3.5">
+            <Icon className="text-dashboard-sage" name="check" size={17} />
+            <span className="text-sm text-dashboard-forest">
+              Confirmed delivery or collection information
+            </span>
             <DashboardStatus status="neutral">When available</DashboardStatus>
           </li>
-          <li>
-            <Icon name="check" size={17} />
-            <span>Relevant fulfilment status updates</span>
+          <li className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-3.5">
+            <Icon className="text-dashboard-sage" name="check" size={17} />
+            <span className="text-sm text-dashboard-forest">
+              Relevant fulfilment status updates
+            </span>
             <DashboardStatus status="neutral">When supported</DashboardStatus>
           </li>
         </ul>
-        <p className="dashboard-muted">
+        <p className="text-[13px] text-dashboard-copy">
           This page will display updates provided by AjoBasket. It does not offer
           live location tracking.
         </p>

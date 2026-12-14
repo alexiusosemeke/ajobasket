@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
+  DashboardButton,
   DashboardCard,
   DashboardInput,
   DashboardSelect,
@@ -30,22 +31,31 @@ export function ContributionsPage() {
   );
 
   return (
-    <div className="dashboard-page">
+    <div>
       <DashboardPageHeading
         description="Search and review the payments made toward your food plans."
         title="Contributions"
       />
 
-      <DashboardCard className="dashboard-history-card" title="Contribution history">
-        <div className="dashboard-history-toolbar">
-          <DashboardInput
-            id="contribution-search"
-            label="Search transactions"
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search reference or package"
-            type="search"
-            value={query}
-          />
+      <DashboardCard title="Contribution history">
+        <div className="mb-5 grid items-start gap-4 md:grid-cols-[minmax(14rem,1fr)_minmax(12rem,0.45fr)]">
+          <div className="flex items-end gap-2">
+            <div className="flex-1">
+              <DashboardInput
+                id="contribution-search"
+                label="Search transactions"
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search reference or package"
+                type="search"
+                value={query}
+              />
+            </div>
+            {query && (
+              <DashboardButton onClick={() => setQuery("")} variant="secondary">
+                Clear
+              </DashboardButton>
+            )}
+          </div>
           <DashboardSelect
             disabled
             hint="Status options will be provided with contribution records."
@@ -59,28 +69,37 @@ export function ContributionsPage() {
         </div>
 
         {matchingRecords.length > 0 ? (
-          <div className="dashboard-table-scroll">
-            <table className="dashboard-table dashboard-table--min-width">
+          <div className="w-full overflow-x-auto overscroll-x-contain">
+            <table className="w-full min-w-[38rem] border-collapse text-left text-sm">
               <thead>
-                <tr>
-                  <th scope="col">Date</th>
-                  <th scope="col">Plan</th>
-                  <th scope="col">Amount</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Reference</th>
-                  <th scope="col"><span className="dashboard-visually-hidden">Details</span></th>
+                <tr className="border-b border-dashboard-line text-xs font-semibold text-dashboard-copy">
+                  <th className="py-3 pr-4" scope="col">Date</th>
+                  <th className="py-3 pr-4" scope="col">Plan</th>
+                  <th className="py-3 pr-4" scope="col">Amount</th>
+                  <th className="py-3 pr-4" scope="col">Status</th>
+                  <th className="py-3 pr-4" scope="col">Reference</th>
+                  <th className="py-3" scope="col">
+                    <span className="sr-only">Details</span>
+                  </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody className="divide-y divide-dashboard-line">
                 {matchingRecords.map((record) => (
                   <tr key={record.id}>
-                    <td>{record.date}</td>
-                    <td>{record.packageName}</td>
-                    <td>{record.amount}</td>
-                    <td><DashboardStatus status={record.statusTone}>{record.statusLabel}</DashboardStatus></td>
-                    <td>{record.reference}</td>
-                    <td>
-                      <Link className="dashboard-text-link" to={`/account/contributions/${record.id}`}>
+                    <td className="py-3 pr-4">{record.date}</td>
+                    <td className="py-3 pr-4">{record.packageName}</td>
+                    <td className="py-3 pr-4 tabular-nums">{record.amount}</td>
+                    <td className="py-3 pr-4">
+                      <DashboardStatus status={record.statusTone}>
+                        {record.statusLabel}
+                      </DashboardStatus>
+                    </td>
+                    <td className="py-3 pr-4">{record.reference}</td>
+                    <td className="py-3">
+                      <Link
+                        className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-dashboard-green hover:text-dashboard-forest hover:underline hover:underline-offset-4"
+                        to={`/account/contributions/${record.id}`}
+                      >
                         Details <Icon name="arrow" size={14} />
                       </Link>
                     </td>
@@ -90,12 +109,21 @@ export function ContributionsPage() {
             </table>
           </div>
         ) : (
-          <div aria-live="polite" className="dashboard-history-empty" role="status">
-            <span aria-hidden="true" className="dashboard-empty-plan-icon">
+          <div
+            aria-live="polite"
+            className="grid min-h-60 content-center justify-items-center gap-3.5 border-t border-dashboard-line px-4 pt-8 pb-4 text-center"
+            role="status"
+          >
+            <span
+              aria-hidden="true"
+              className="grid h-12 w-12 place-items-center rounded-full border border-[#d8dfd1] bg-dashboard-positive-soft text-dashboard-green"
+            >
               <Icon name="receipt" size={22} />
             </span>
-            <h3>No contribution records to show</h3>
-            <p>
+            <h3 className="text-base font-semibold text-dashboard-forest">
+              No contribution records to show
+            </h3>
+            <p className="max-w-lg text-[13px] leading-relaxed text-dashboard-copy">
               The account API does not currently provide contribution history,
               payment statuses, or transaction references. This page will show
               them when those records are available.
@@ -111,7 +139,7 @@ export function ContributionDetailsPage() {
   const { contributionId } = useParams();
 
   return (
-    <div className="dashboard-page">
+    <div>
       <DashboardPageHeading
         description="Review the payment status and receipt details for a contribution."
         title="Contribution details"

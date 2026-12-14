@@ -6,7 +6,7 @@ import {
 
 export function NotificationsPage() {
   return (
-    <div className="dashboard-page">
+    <div className="space-y-6">
       <DashboardPageHeading
         description="Keep up with account, contribution, and fulfilment updates."
         title="Notifications"
@@ -17,8 +17,8 @@ export function NotificationsPage() {
         status="Notifications unavailable"
         title="Your updates will appear here"
       />
-      <DashboardCard className="dashboard-notification-capability" title="Notification controls">
-        <p className="dashboard-muted">
+      <DashboardCard title="Notification controls">
+        <p className="text-sm text-dashboard-copy">
           Read states and mark-as-read actions will be available when the
           notifications API supports them.
         </p>
