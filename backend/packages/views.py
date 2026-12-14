@@ -12,7 +12,7 @@ class PackageViewSet(viewsets.ModelViewSet):
     serializer_class = PackageSerializer
     # Package uses Django's integer primary key; reject arbitrary detail segments
     # such as /api/v1/package/package/ at URL resolution time.
-    # lookup_value_regex = r"\d+"
+    lookup_value_regex = r"\d+"
 
 class PackageItemViewSet(viewsets.ModelViewSet):
     queryset = PackageItem.objects.all()
@@ -20,11 +20,12 @@ class PackageItemViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticatedOrReadOnly]
 
 class PackageCycleViewSet(viewsets.ModelViewSet):
-    queryset = PackageCycle
+    queryset = PackageCycle.objects.all()
     serializer_class = PackageCycleSerializer
     permission_classes = [IsAuthenticatedOrReadOnly]
+    lookup_value_regex = r"\d+"
 
 class FoodItemViewSet(viewsets.ModelViewSet):
-    queryset = FoodItem
+    queryset = FoodItem.objects.all()
     serializer_class = FoodItemSerializer
     permission_classes = [IsAuthenticatedOrReadOnly]

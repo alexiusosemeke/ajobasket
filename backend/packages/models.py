@@ -1,18 +1,14 @@
 from django.db import models
 from django.core.exceptions import ValidationError
 from django.utils import timezone
+from django.core.validators import MinValueValidator
 
 # Create your models here.
 
 class Package(models.Model):
-    class Duration(models.IntegerChoices):
-        THREE_MONTHS = 3, "3 Months"
-        SIX_MONTHS = 6, "6 Months"
-        TWELVE_MONTHS = 12, "12 Months"
 
     name = models.CharField(max_length=100, unique=True)
     package_image = models.ImageField(upload_to='packages/', default='packages.png', blank=True, null=True)
-    duration = models.PositiveSmallIntegerField(choices=Duration.choices, default=Duration.THREE_MONTHS)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
@@ -90,6 +86,12 @@ class PackageCycle(models.Model):
 
     start_date = models.DateTimeField()
     end_date = models.DateTimeField()
+
+    price = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        validators=[MinValueValidator(0.01)]
+    )
 
     status = models.CharField(
         max_length=15,
@@ -182,6 +184,24 @@ class PackageCycle(models.Model):
             and now < self.enrollment_closes_at
         )
 
+    @property
+    def duration_in_days(self):
+        return (self.end_date - self.start_date).days
+
+    @property
+    def duration_in_months(self):
+        return (
+                (self.end_date.year - self.start_date.year) * 12
+                + self.end_date.month
+                - self.start_date.month
+                + 1
+        )
+
+    @property
+    def monthly_contribution(self):
+        return self.price / self.duration_in_months
+
+    
     def __str__(self):
         return f"{self.name} - {self.package.name}"
 
