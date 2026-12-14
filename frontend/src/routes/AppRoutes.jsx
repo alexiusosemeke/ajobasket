@@ -9,12 +9,21 @@ import { NotFoundPage } from "../pages/NotFoundPage.jsx";
 import { PackagesPage } from "../pages/PackagesPage.jsx";
 import {
   CustomerDashboardLayout,
-  DashboardOverviewPage,
+  // DashboardOverviewPage,
   DashboardRouteError,
 } from "../components/dashboard/DashboardShell.jsx";
-import { MyFoodPlansPage, FoodPlanDetailsPage } from "../pages/dashboard/MyFoodPlansPage.jsx";
-import { ExplorePackagesPage, PackageDetailsPage } from "../pages/dashboard/ExplorePackagesPage.jsx";
-import { ContributionsPage, ContributionDetailsPage } from "../pages/dashboard/ContributionsPage.jsx";
+import {
+  MyFoodPlansPage,
+  FoodPlanDetailsPage,
+} from "../pages/dashboard/MyFoodPlansPage.jsx";
+import {
+  ExplorePackagesPage,
+  PackageDetailsPage,
+} from "../pages/dashboard/ExplorePackagesPage.jsx";
+import {
+  ContributionsPage,
+  ContributionDetailsPage,
+} from "../pages/dashboard/ContributionsPage.jsx";
 import { FulfilmentPage } from "../pages/dashboard/FulfilmentPage.jsx";
 import { ProfileSettingsPage } from "../pages/dashboard/ProfileSettingsPage.jsx";
 import { NotificationsPage } from "../pages/dashboard/NotificationsPage.jsx";
@@ -25,6 +34,7 @@ import { PasswordResetPage } from "../pages/auth/PasswordResetPage.jsx";
 import { PasswordResetRequestPage } from "../pages/auth/PasswordResetRequestPage.jsx";
 import { SignupPage } from "../pages/auth/SignupPage.jsx";
 import { VerifyEmailPage } from "../pages/auth/VerifyEmailPage.jsx";
+import { DashboardPage } from "../pages/dashboard/DashboardPage.jsx";
 
 export const router = createBrowserRouter([
   {
@@ -57,7 +67,7 @@ export const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <DashboardOverviewPage />,
+        element: <DashboardPage />,
         handle: { dashboardTitle: "Overview" },
       },
       {
