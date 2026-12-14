@@ -10,6 +10,9 @@ class PackageViewSet(viewsets.ModelViewSet):
     queryset = Package.objects.all()
     permission_classes = [IsAuthenticatedOrReadOnly]
     serializer_class = PackageSerializer
+    # Package uses Django's integer primary key; reject arbitrary detail segments
+    # such as /api/v1/package/package/ at URL resolution time.
+    # lookup_value_regex = r"\d+"
 
 class PackageItemViewSet(viewsets.ModelViewSet):
     queryset = PackageItem.objects.all()
