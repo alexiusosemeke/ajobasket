@@ -9,6 +9,7 @@ import {
   PLACEHOLDER_PACKAGES,
   getPlaceholderPackageById,
 } from "../../data/packagesData.js";
+import { usePackages } from "../../hooks/usePackages.js";
 
 const naira = new Intl.NumberFormat("en-NG", {
   style: "currency",
@@ -109,6 +110,22 @@ function PackageCard({ pkg }) {
         View details
       </Link>
     </article>
+  );
+}
+
+export default function Packages() {
+  const { data: packages, isPending, error, isError } = usePackages();
+  if (isPending) return <>Loading Packages...</>;
+
+  if (isError) return <>{error.message}</>;
+  return (
+    <div>
+      {packages.map((item) => (
+        <div key={item.id}>
+          <h2>{item.name}</h2>
+        </div>
+      ))}
+    </div>
   );
 }
 
