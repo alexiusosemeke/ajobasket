@@ -12,18 +12,24 @@ export default defineConfig(({ mode }) => {
   return {
     server: {
       proxy: {
-        "/api": backendTarget,
-        "/_allauth": backendTarget,
+        "/api": {
+          target: "http://127.0.0.1:8000",
+          changeOrigin: true,
+        },
+        "/_allauth": {
+          target: "http://127.0.0.1:8000",
+          changeOrigin: true,
+        },
       },
     },
-  devtools: {
-    // Remove this `apply` property to enable devtools for build as well
-    apply: "serve",
-  },
-  plugins: [
-    react(),
-    tailwindcss(),
-    babel({ presets: [reactCompilerPreset()] }),
-  ],
+    devtools: {
+      // Remove this `apply` property to enable devtools for build as well
+      apply: "serve",
+    },
+    plugins: [
+      react(),
+      tailwindcss(),
+      babel({ presets: [reactCompilerPreset()] }),
+    ],
   };
 });

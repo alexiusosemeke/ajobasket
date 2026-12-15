@@ -1,12 +1,11 @@
-import api from "./axios.js";
+import { api, authApi } from "./axios.js";
 
 const AUTH_URL = "/_allauth/browser/v1/auth";
+const BACKEND_URL = "/api/v1";
 
 async function postAuth(endpoint, data) {
   await authService.getCsrfCookie();
-  const response = await api.post(endpoint, data, {
-    // allauth uses 401 for pending unauthenticated flows and 409 when a session
-    // already exists. Keep both response bodies available to the auth pages.
+  const response = await authApi.post(endpoint, data, {
     validateStatus: (status) =>
       (status >= 200 && status < 300) || status === 401 || status === 409,
   });
@@ -23,17 +22,21 @@ export function authErrorMessage(error) {
   const detail = data?.detail || data?.message;
   if (typeof detail === "string") return detail;
   const status = error?.response?.status;
-  if (status === 401) return "Your email or password was not accepted. Check your details and try again.";
-  if (status === 403) return "Sign up is currently unavailable. Please contact support for help.";
-  if (status === 409) return "There is already an active account session in this browser.";
-  if (status === 400) return "Some of the information is invalid. Check the form and try again.";
+  if (status === 401)
+    return "Your email or password was not accepted. Check your details and try again.";
+  if (status === 403)
+    return "Sign up is currently unavailable. Please contact support for help.";
+  if (status === 409)
+    return "There is already an active account session in this browser.";
+  if (status === 400)
+    return "Some of the information is invalid. Check the form and try again.";
   if (typeof error?.message === "string" && error.message) return error.message;
   return "Something went wrong. Please try again.";
 }
 
 export const authService = {
   async getCsrfCookie() {
-    const response = await api.get("/api/v1/csrf/");
+    const response = await api.get(`/csrf/`);
     if (response.data?.csrfToken) {
       api.defaults.headers.common["X-CSRFToken"] = response.data.csrfToken;
     }
@@ -42,7 +45,7 @@ export const authService = {
 
   async getCurrentUser() {
     try {
-      const response = await api.get("/api/v1/me/");
+      const response = await api.get(`/me/`);
       return response.data;
     } catch (error) {
       if ([401, 403].includes(error.response?.status)) return null;
@@ -51,13 +54,13 @@ export const authService = {
   },
 
   async getPhoneNumbers() {
-    const response = await api.get("/_allauth/browser/v1/account/phone");
+    const response = await authApi.get("/_allauth/browser/v1/account/phone");
     return response.data;
   },
 
   async changePassword(currentPassword, newPassword) {
     await this.getCsrfCookie();
-    const response = await api.post(
+    const response = await authApi.post(
       "/_allauth/browser/v1/account/password/change",
       { current_password: currentPassword, new_password: newPassword },
     );
@@ -80,7 +83,7 @@ export const authService = {
   async signOut() {
     await this.getCsrfCookie();
     try {
-      const response = await api.delete(`${AUTH_URL}/session`);
+      const response = await authApi.delete(`${AUTH_URL}/session`);
       return response.data;
     } catch (error) {
       if ([401, 403].includes(error.response?.status)) return null;
@@ -101,7 +104,7 @@ export const authService = {
   },
 
   async getPasswordResetInfo(key) {
-    const response = await api.get(`${AUTH_URL}/password/reset`, {
+    const response = await authApi.get(`${AUTH_URL}/password/reset`, {
       headers: { "X-Password-Reset-Key": key },
     });
     return response.data;
@@ -115,5 +118,4 @@ export const authService = {
   },
 };
 
-// Keep the default export for existing layout imports.
 export default authService;

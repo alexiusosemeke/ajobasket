@@ -1,46 +1,56 @@
 import axios from "axios";
 
-// In development, proxy API calls through Vite so browser cookies remain
-// first-party even when the frontend is opened as 127.0.0.1 or localhost.
+// Use Vite proxy during development.
+// Use the backend URL directly in production.
 const baseURL = import.meta.env.DEV
   ? ""
-  : import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
+  : (import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000").replace(
+      /\/+$/,
+      "",
+    );
 
-const api = axios.create({
-  baseURL,
+// Shared Axios configuration
+const createClient = (url) => {
+  return axios.create({
+    baseURL: url,
 
-  withCredentials: true,
-  withXSRFToken: true,
+    withCredentials: true,
+    withXSRFToken: true,
 
-  xsrfCookieName: "csrftoken",
-  xsrfHeaderName: "X-CSRFToken",
+    xsrfCookieName: "csrftoken",
+    xsrfHeaderName: "X-CSRFToken",
 
-  headers: {
-    Accept: "application/json",
-  },
-});
+    headers: {
+      Accept: "application/json",
+    },
+  });
+};
 
-api.interceptors.request.use(
-  (config) => {
-    return config;
-  },
-  (error) => {
-    return Promise.reject(error);
-  },
-);
+// Django REST Framework API
+export const api = createClient(`${baseURL}/api/v1`);
 
-api.interceptors.response.use(
-  (response) => {
-    return response;
-  },
-  (error) => {
-    if (!error.response) {
-      error.message =
-        "Unable to connect to the server. Please check your connection.";
-    }
+// Django Allauth Headless API
+export const authApi = createClient(baseURL);
 
-    return Promise.reject(error);
-  },
-);
+// Shared response interceptors
+const attachInterceptors = (instance) => {
+  instance.interceptors.response.use(
+    (response) => {
+      return response;
+    },
+
+    (error) => {
+      if (!error.response) {
+        error.message =
+          "Unable to connect to the server. Please check your connection.";
+      }
+
+      return Promise.reject(error);
+    },
+  );
+};
+
+attachInterceptors(api);
+attachInterceptors(authApi);
 
 export default api;

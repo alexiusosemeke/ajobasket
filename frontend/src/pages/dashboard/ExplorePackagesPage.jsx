@@ -5,10 +5,7 @@ import {
   DashboardPageHeading,
   DashboardUnavailable,
 } from "../../components/dashboard/DashboardPageParts.jsx";
-import {
-  PLACEHOLDER_PACKAGES,
-  getPlaceholderPackageById,
-} from "../../data/packagesData.js";
+import { getPlaceholderPackageById } from "../../data/packagesData.js";
 import { usePackages } from "../../hooks/usePackages.js";
 
 const naira = new Intl.NumberFormat("en-NG", {
@@ -113,27 +110,13 @@ function PackageCard({ pkg }) {
   );
 }
 
-export default function Packages() {
-  const { data: packages, isPending, error, isError } = usePackages();
+export function ExplorePackagesPage() {
+  const [filter, setFilter] = useState("all");
+  const { data: packages = [], isPending, isError, error } = usePackages();
   if (isPending) return <>Loading Packages...</>;
 
   if (isError) return <>{error.message}</>;
-  return (
-    <div>
-      {packages.map((item) => (
-        <div key={item.id}>
-          <h2>{item.name}</h2>
-        </div>
-      ))}
-    </div>
-  );
-}
 
-export function ExplorePackagesPage() {
-  const [filter, setFilter] = useState("all");
-
-  // TODO(backend): replace with data from the packages API.
-  const packages = PLACEHOLDER_PACKAGES;
   const visible =
     filter === "all"
       ? packages
@@ -204,7 +187,7 @@ export function ExplorePackagesPage() {
           </div>
         </div>
 
-        {visible.length > 0 ? (
+        {/* {visible.length > 0 ? (
           <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {visible.map((pkg) => (
               <PackageCard key={pkg.id} pkg={pkg} />
@@ -217,7 +200,7 @@ export function ExplorePackagesPage() {
             status="No matches"
             title="No packages match this filter"
           />
-        )}
+        )} */}
       </section>
 
       {/* How it works */}
