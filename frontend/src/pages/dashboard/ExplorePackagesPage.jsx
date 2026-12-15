@@ -7,6 +7,7 @@ import {
 } from "../../components/dashboard/DashboardPageParts.jsx";
 import { getPlaceholderPackageById } from "../../data/packagesData.js";
 import { usePackages } from "../../hooks/usePackages.js";
+import { Icon } from "../../components/Icon.jsx";
 
 const naira = new Intl.NumberFormat("en-NG", {
   style: "currency",
@@ -40,73 +41,11 @@ function periodWord(frequency, plural = false) {
   return plural ? `${base}s` : base;
 }
 
-/* One slot per contribution. Reuses the basket motif from the dashboard. */
-function SlotRow({ count, className = "" }) {
-  const shown = Math.min(count, 12);
-  return (
-    <div aria-hidden="true" className={`flex items-end gap-1 ${className}`}>
-      {Array.from({ length: shown }).map((_, i) => (
-        <span
-          key={i}
-          className="h-7 flex-1 rounded-t-sm rounded-b-md border border-dashed border-dashboard-forest/25"
-        />
-      ))}
-    </div>
-  );
-}
-
 function SampleTag() {
   return (
     <span className="rounded-full bg-dashboard-harvest/25 px-2.5 py-1 text-xs font-medium text-dashboard-forest">
       Sample
     </span>
-  );
-}
-
-function PackageCard({ pkg }) {
-  return (
-    <article className="flex flex-col rounded-2xl border border-[#e3e1d4] bg-dashboard-surface p-6">
-      <div className="flex items-start justify-between gap-3">
-        <h3 className="font-display text-xl font-semibold text-dashboard-forest">
-          {pkg.name}
-        </h3>
-        <SampleTag />
-      </div>
-      <p className="mt-1.5 text-sm leading-relaxed text-dashboard-copy">
-        {pkg.tagline}
-      </p>
-
-      <div className="mt-5 flex items-baseline gap-2">
-        <p className="font-display text-3xl font-semibold tracking-tight text-dashboard-forest">
-          {naira.format(pkg.installmentAmount)}
-        </p>
-        <p className="text-sm text-dashboard-copy">
-          every {periodWord(pkg.frequency)}
-        </p>
-      </div>
-      <p className="mt-1 text-sm text-dashboard-copy">
-        for {pkg.installments} {periodWord(pkg.frequency, true)} ·{" "}
-        {naira.format(pkg.total)} total
-      </p>
-
-      <SlotRow className="mt-4" count={pkg.installments} />
-
-      <ul className="mt-5 divide-y divide-[#eeede5] border-y border-[#eeede5] text-sm">
-        {pkg.items.map((item) => (
-          <li className="flex justify-between gap-4 py-2" key={item.name}>
-            <span className="text-dashboard-forest">{item.name}</span>
-            <span className="text-dashboard-copy">{item.quantity}</span>
-          </li>
-        ))}
-      </ul>
-
-      <Link
-        className="mt-6 inline-flex items-center justify-center rounded-full bg-dashboard-forest px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-dashboard-green focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dashboard-forest"
-        to={`/account/packages/${pkg.id}`}
-      >
-        View details
-      </Link>
-    </article>
   );
 }
 
@@ -187,10 +126,57 @@ export function ExplorePackagesPage() {
           </div>
         </div>
 
-        {/* {visible.length > 0 ? (
-          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-            {visible.map((pkg) => (
-              <PackageCard key={pkg.id} pkg={pkg} />
+        {visible.length > 0 ? (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            {packages.map((item) => (
+              <article
+                key={item.id}
+                className="group flex flex-col overflow-hidden border border-[#e5e2d7] bg-white transition-shadow duration-300 hover:shadow-md"
+              >
+                {/* PACKAGE IMAGE */}
+                <div className="relative aspect-4/3 overflow-hidden bg-[#f1f0e8]">
+                  {item.package_image ? (
+                    <img
+                      src={
+                        "https://storage.helloreaddy.io/project_files/d5511cae-8bfd-42bf-a992-458aac05fd97/ec3faace-4afe-4549-ba80-83b7177206a1_7bc38cb7d9eec70295b74d6eb6e043c2-1200.webp"
+                      }
+                      alt={item.name}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
+                  ) : (
+                    <div className="flex h-full items-center justify-center text-sm text-[#92988f]">
+                      Package image coming soon
+                    </div>
+                  )}
+
+                  <div className="absolute right-4 top-4">
+                    <SampleTag />
+                  </div>
+                </div>
+
+                {/* PACKAGE DETAILS */}
+                <div className="flex flex-1 flex-col p-5 sm:p-6">
+                  <h3 className="font-display text-xl font-semibold text-dashboard-forest">
+                    {item.name}
+                  </h3>
+
+                  <p className="mt-2 text-sm leading-6 text-[#7b847a]">
+                    Explore the food items, quantities and provisions included
+                    in this package.
+                  </p>
+
+                  <div className="mt-6 border-t border-[#eeede5] pt-4">
+                    <Link
+                      className="flex items-center justify-between text-sm font-semibold text-[#28563D] transition-colors hover:text-[#19382A]"
+                      to={`/account/packages/${item.id}`}
+                    >
+                      <span>Explore package</span>
+                      <Icon name="arrow-right" size={17} />
+                    </Link>
+                  </div>
+                </div>
+              </article>
             ))}
           </div>
         ) : (
@@ -200,7 +186,7 @@ export function ExplorePackagesPage() {
             status="No matches"
             title="No packages match this filter"
           />
-        )} */}
+        )}
       </section>
 
       {/* How it works */}

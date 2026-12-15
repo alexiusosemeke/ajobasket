@@ -6,7 +6,7 @@ class PackageSerializer(serializers.ModelSerializer):
     class Meta:
         model = Package
         exclude = ['created_at']
-        
+
 
 class PackageCycleSerializer(serializers.ModelSerializer):
     class Meta:
@@ -24,3 +24,8 @@ class FoodItemSerializer(serializers.ModelSerializer):
         model = FoodItem
         fields = '__all__'
         read_only_fields = ['created_at']
+
+class ListPackageSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = PackageCycle
+        fields = "__all__"
