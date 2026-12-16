@@ -5,27 +5,32 @@ from .models import Package, PackageCycle, PackageItem, FoodItem
 class PackageSerializer(serializers.ModelSerializer):
     class Meta:
         model = Package
-        exclude = ['created_at']
+        exclude = ["created_at"]
 
 
 class PackageCycleSerializer(serializers.ModelSerializer):
     class Meta:
         model = PackageCycle
-        exclude = ['created_at']
-
-class PackageItemSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = PackageItem
-        fields = '__all__'
+        exclude = ["created_at"]
 
 
 class FoodItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = FoodItem
-        fields = '__all__'
-        read_only_fields = ['created_at']
+        fields = "__all__"
+        read_only_fields = ["created_at"]
+
 
 class ListPackageSerializer(serializers.ModelSerializer):
     class Meta:
         model = PackageCycle
         fields = "__all__"
+
+
+class PackageItemSerializer(serializers.ModelSerializer):
+    package = PackageSerializer(read_only=True)
+    food_item = FoodItemSerializer(read_only=True)
+
+    class Meta:
+        model = PackageItem
+        fields = ["quantity", "unit", "package", "food_item"]

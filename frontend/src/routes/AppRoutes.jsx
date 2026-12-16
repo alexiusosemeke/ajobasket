@@ -15,10 +15,7 @@ import {
   MyFoodPlansPage,
   FoodPlanDetailsPage,
 } from "../pages/dashboard/MyFoodPlansPage.jsx";
-import {
-  ExplorePackagesPage,
-  PackageDetailsPage,
-} from "../pages/dashboard/ExplorePackagesPage.jsx";
+import { ExplorePackagesPage } from "../pages/dashboard/ExplorePackagesPage.jsx";
 import {
   ContributionsPage,
   ContributionDetailsPage,
@@ -34,6 +31,7 @@ import { PasswordResetRequestPage } from "../pages/auth/PasswordResetRequestPage
 import { SignupPage } from "../pages/auth/SignupPage.jsx";
 import { VerifyEmailPage } from "../pages/auth/VerifyEmailPage.jsx";
 import { DashboardPage } from "../pages/dashboard/DashboardPage.jsx";
+import PackageDetailPage from "../pages/dashboard/PackageDetailPage.jsx";
 
 export const router = createBrowserRouter([
   {
@@ -86,7 +84,7 @@ export const router = createBrowserRouter([
       },
       {
         path: "packages/:packageId",
-        element: <PackageDetailsPage />,
+        element: <PackageDetailPage />,
         handle: { dashboardTitle: "Package Details" },
       },
       {
