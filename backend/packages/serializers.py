@@ -33,4 +33,4 @@ class PackageItemSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = PackageItem
-        fields = ["quantity", "unit", "package", "food_item"]
+        fields = ["id", "quantity", "unit", "package", "food_item"]
