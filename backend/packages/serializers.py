@@ -28,9 +28,16 @@ class ListPackageSerializer(serializers.ModelSerializer):
 
 
 class PackageItemSerializer(serializers.ModelSerializer):
-    package = PackageSerializer(read_only=True)
     food_item = FoodItemSerializer(read_only=True)
 
     class Meta:
         model = PackageItem
-        fields = ["id", "quantity", "unit", "package", "food_item"]
+        fields = ["id", "quantity", "unit", "food_item"]
+
+
+class PackageDetailSerializer(serializers.ModelSerializer):
+    items = PackageItemSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Package
+        fields = ["id", "name", "package_image", "items"]

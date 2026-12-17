@@ -9,19 +9,22 @@ import { SampleTag } from "../../components/SampleTag";
 import { usePackageDetails } from "../../hooks/usePackages";
 
 const PackageDetailPage = () => {
-  const navigate = useNavigate();
+  //   const navigate = useNavigate();
   const { packageId } = useParams();
-  const pkg = getPlaceholderPackageById(packageId);
+  //   const pkg = getPlaceholderPackageById(packageId);
+  console.log(packageId);
 
   const {
-    data: packageItem = [],
+    data: packageItem,
     isPending,
     isError,
     error,
-  } = usePackageDetails();
-  if (isPending) return <>Loading Package...</>;
+  } = usePackageDetails(packageId);
+  if (isPending) return <p>Loading Package...</p>;
 
   if (isError) return <>{error.message}</>;
+
+  if (!packageItem) return <p>Package not found.</p>;
 
   function periodWord(frequency, plural = false) {
     const base = frequency === "weekly" ? "week" : "month";
@@ -48,8 +51,11 @@ const PackageDetailPage = () => {
   }
 
   return (
-    <div>
-      <DashboardPageHeading description={pkg.tagline} title={pkg.name} />
+    <div key={packageItem.id}>
+      <DashboardPageHeading
+        // description={pacjkage.tagline}
+        title={packageItem.name}
+      />
 
       <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
         {/* Contents */}
@@ -67,7 +73,7 @@ const PackageDetailPage = () => {
             <SampleTag />
           </div>
           <ul className="mt-4 divide-y divide-[#eeede5] border-y border-[#eeede5]">
-            {pkg.items.map((item) => (
+            {packageItem.items.map((item) => (
               <li
                 className="flex justify-between gap-4 py-3 text-[15px]"
                 key={item.name}
@@ -78,24 +84,24 @@ const PackageDetailPage = () => {
             ))}
           </ul>
           <p className="mt-4 text-sm text-dashboard-copy">
-            Sample contents. Final items and quantities will be confirmed by
-            AjoBasket.
+            Items and quantities may vary depending on availability. Your final
+            basket details will be confirmed by AjoBasket.
           </p>
         </section>
 
         {/* Terms + action */}
-        <aside className="h-fit rounded-2xl bg-dashboard-forest p-6 text-dashboard-cream sm:p-8">
-          <p className="text-sm text-white/65">Contribution</p>
+        {/* <aside className="h-fit rounded-2xl bg-dashboard-forest p-6 text-dashboard-cream sm:p-8"> */}
+        {/* <p className="text-sm text-white/65">Contribution</p>
           <p className="font-display mt-1 text-4xl font-semibold tracking-tight">
-            {naira.format(pkg.installmentAmount)}
+            {naira.format(packageItem.installmentAmount)}
           </p>
           <p className="mt-1 text-sm text-white/65">
-            every {periodWord(pkg.frequency)} for {pkg.installments}{" "}
-            {periodWord(pkg.frequency, true)}
+            every {periodWord(packageItem.frequency)} for{" "}
+            {packageItem.installments} {periodWord(packageItem.frequency, true)}
           </p>
 
           <div aria-hidden="true" className="mt-6 flex items-end gap-1">
-            {Array.from({ length: Math.min(pkg.installments, 12) }).map(
+            {Array.from({ length: Math.min(packageItem.installments, 12) }).map(
               (_, i) => (
                 <span
                   className="h-9 flex-1 rounded-t-sm rounded-b-md border border-dashed border-white/25"
@@ -103,24 +109,27 @@ const PackageDetailPage = () => {
                 />
               ),
             )}
-          </div>
+          </div> */}
 
-          <dl className="mt-6 divide-y divide-white/15 border-y border-white/15 text-sm">
+        {/* <dl className="mt-6 divide-y divide-white/15 border-y border-white/15 text-sm">
             <div className="flex justify-between py-3">
               <dt className="text-white/65">Total</dt>
-              <dd className="font-semibold">{naira.format(pkg.total)}</dd>
+              <dd className="font-semibold">
+                {naira.format(packageItem.total)}
+              </dd>
             </div>
             <div className="flex justify-between py-3">
               <dt className="text-white/65">Schedule</dt>
-              <dd className="font-semibold capitalize">{pkg.frequency}</dd>
+              <dd className="font-semibold capitalize">
+                {packageItem.frequency}
+              </dd>
             </div>
             <div className="flex justify-between py-3">
               <dt className="text-white/65">Payments</dt>
-              <dd className="font-semibold">{pkg.installments}</dd>
+              <dd className="font-semibold">{packageItem.installments}</dd>
             </div>
-          </dl>
-
-          {/* TODO(backend): wire to the enrolment endpoint, then enable. */}
+          </dl> */}
+        {/* 
           <button
             className="mt-6 w-full rounded-full bg-dashboard-harvest px-5 py-3 text-sm font-semibold text-dashboard-forest disabled:cursor-not-allowed disabled:opacity-50"
             disabled
@@ -137,8 +146,8 @@ const PackageDetailPage = () => {
             to="/account/packages"
           >
             Back to packages
-          </Link>
-        </aside>
+          </Link> */}
+        {/* </aside> */}
       </div>
     </div>
   );

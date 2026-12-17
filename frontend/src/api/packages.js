@@ -7,5 +7,6 @@ export const getPackages = async () => {
 
 export const getPackageDetails = async (id) => {
   const { data } = await api.get(`/package/${id}/`);
+  console.log(data);
   return data;
 };
