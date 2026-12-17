@@ -76,10 +76,14 @@ const PackageDetailPage = () => {
             {packageItem.items.map((item) => (
               <li
                 className="flex justify-between gap-4 py-3 text-[15px]"
-                key={item.name}
+                key={item.id}
               >
-                <span className="text-dashboard-forest">{item.name}</span>
-                <span className="text-dashboard-copy">{item.quantity}</span>
+                <span className="text-dashboard-forest">
+                  {item.food_item.name}
+                </span>
+                <span className="text-dashboard-copy">
+                  {item.quantity} {item.unit}
+                </span>
               </li>
             ))}
           </ul>
