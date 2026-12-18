@@ -32,7 +32,7 @@ const PackageDetailPage = () => {
   }
 
   const activeCycle = packageItem.cycles.find(
-    (cycle) => cycle.status === "open",
+    (cycle) => cycle.is_enrollment_open,
   );
 
   if (!packageItem) {
@@ -106,39 +106,41 @@ const PackageDetailPage = () => {
             </p>
             <p className="mt-1 text-sm text-white/65">{activeCycle.name}</p>
 
-            {/* <div aria-hidden="true" className="mt-6 flex items-end gap-1">
+            <div aria-hidden="true" className="mt-6 flex items-end gap-1">
               {Array.from({
-                length: Math.min(packageItem.installments, 12),
+                length: Math.min(activeCycle.monthly_contribution, 12),
               }).map((_, i) => (
                 <span
                   className="h-9 flex-1 rounded-t-sm rounded-b-md border border-dashed border-white/25"
                   key={i}
                 />
               ))}
-            </div> */}
+            </div>
 
-            {/* <dl className="mt-6 divide-y divide-white/15 border-y border-white/15 text-sm">
+            <dl className="mt-6 divide-y divide-white/15 border-y border-white/15 text-sm">
               <div className="flex justify-between py-3">
                 <dt className="text-white/65">Total</dt>
                 <dd className="font-semibold">
-                  {naira.format(packageItem.total)}
+                  {naira.format(activeCycle.price)}
                 </dd>
               </div>
               <div className="flex justify-between py-3">
                 <dt className="text-white/65">Schedule</dt>
                 <dd className="font-semibold capitalize">
-                  {packageItem.frequency}
+                  {naira.format(activeCycle.monthly_contribution)}
                 </dd>
               </div>
               <div className="flex justify-between py-3">
-                <dt className="text-white/65">Payments</dt>
-                <dd className="font-semibold">{packageItem.installments}</dd>
+                <dt className="text-white/65">Duration</dt>
+                <dd className="font-semibold">
+                  {activeCycle.duration_in_months} Months
+                </dd>
               </div>
-            </dl> */}
+            </dl>
 
             <button
               className="mt-6 w-full rounded-full bg-dashboard-harvest px-5 py-3 text-sm font-semibold text-dashboard-forest disabled:cursor-not-allowed disabled:opacity-50"
-              disabled
+              disabled={!activeCycle.is_enrollment_open}
               type="button"
             >
               Select this package
@@ -155,7 +157,7 @@ const PackageDetailPage = () => {
             </Link>
           </aside>
         ) : (
-          <></>
+          <>Package is not open for enrolments</>
         )}
       </div>
     </div>

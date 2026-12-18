@@ -14,10 +14,17 @@ class PackageItemSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = PackageItem
-        fields = ["id", "quantity", "unit", "food_item"]
+        fields = "__all__"
 
 
 class PackageCycleSerializer(serializers.ModelSerializer):
+    is_enrollment_open = serializers.BooleanField(read_only=True)
+    duration_in_days = serializers.IntegerField(read_only=True)
+    duration_in_months = serializers.IntegerField(read_only=True)
+    monthly_contribution = serializers.DecimalField(
+        max_digits=12, decimal_places=2, read_only=True
+    )
+
     class Meta:
         model = PackageCycle
         fields = "__all__"
