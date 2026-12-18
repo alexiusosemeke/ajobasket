@@ -5,14 +5,17 @@ from django.core.validators import MinValueValidator
 
 # Create your models here.
 
-class Package(models.Model):
 
+class Package(models.Model):
     name = models.CharField(max_length=100, unique=True)
-    package_image = models.ImageField(upload_to='packages/', default='packages.png', blank=True, null=True)
+    package_image = models.ImageField(
+        upload_to="packages/", default="packages.png", blank=True, null=True
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         return self.name
+
 
 class FoodItem(models.Model):
     class Category(models.TextChoices):
@@ -23,16 +26,18 @@ class FoodItem(models.Model):
         PROTEIN = "protein", "Protein"
         OTHER = "other", "Other"
 
-
     name = models.CharField(max_length=150, unique=True)
-    category = models.CharField(choices=Category.choices, default=Category.OTHER, max_length=20)
+    category = models.CharField(
+        choices=Category.choices, default=Category.OTHER, max_length=20
+    )
     description = models.TextField(blank=True)
-    image = models.ImageField(upload_to='food_items/', blank=True, null=True)
+    image = models.ImageField(upload_to="food_items/", blank=True, null=True)
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         return self.name
+
 
 class PackageItem(models.Model):
     class Unit(models.TextChoices):
@@ -48,15 +53,16 @@ class PackageItem(models.Model):
         BUNCH = "bunch", "Bunches"
 
     package = models.ForeignKey(Package, on_delete=models.CASCADE, related_name="items")
-    food_item = models.ForeignKey(FoodItem, on_delete=models.PROTECT, related_name="package_items")
+    food_item = models.ForeignKey(
+        FoodItem, on_delete=models.PROTECT, related_name="package_items"
+    )
     quantity = models.DecimalField(max_digits=8, decimal_places=2)
     unit = models.CharField(max_length=10, choices=Unit.choices)
 
     class Meta:
         constraints = [
             models.UniqueConstraint(
-                fields=["package", "food_item"],
-                name="unique_food_item_per_package"
+                fields=["package", "food_item"], name="unique_food_item_per_package"
             )
         ]
 
@@ -64,9 +70,7 @@ class PackageItem(models.Model):
         return f"{self.food_item.name} - {self.package.name}"
 
 
-
 class PackageCycle(models.Model):
-
     class Status(models.TextChoices):
         DRAFT = "draft", "Draft"
         OPEN = "open", "Open for Enrolment"
@@ -74,9 +78,7 @@ class PackageCycle(models.Model):
         CANCELLED = "cancelled", "Cancelled"
 
     package = models.ForeignKey(
-        Package,
-        on_delete=models.PROTECT,
-        related_name="cycles"
+        Package, on_delete=models.PROTECT, related_name="cycles"
     )
 
     name = models.CharField(max_length=150)
@@ -88,21 +90,14 @@ class PackageCycle(models.Model):
     end_date = models.DateTimeField()
 
     price = models.DecimalField(
-        max_digits=12,
-        decimal_places=2,
-        validators=[MinValueValidator(0.01)]
+        max_digits=12, decimal_places=2, validators=[MinValueValidator(0.01)]
     )
 
     status = models.CharField(
-        max_length=15,
-        choices=Status.choices,
-        default=Status.DRAFT
+        max_length=15, choices=Status.choices, default=Status.DRAFT
     )
 
-    max_participants = models.PositiveIntegerField(
-        null=True,
-        blank=True
-    )
+    max_participants = models.PositiveIntegerField(null=True, blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -110,30 +105,21 @@ class PackageCycle(models.Model):
     class Meta:
         constraints = [
             models.UniqueConstraint(
-                fields=["package", "name"],
-                name="unique_package_cycle_name"
+                fields=["package", "name"], name="unique_package_cycle_name"
             ),
             models.CheckConstraint(
                 condition=models.Q(
-                    enrollment_opens_at__lt=models.F(
-                        "enrollment_closes_at"
-                    )
+                    enrollment_opens_at__lt=models.F("enrollment_closes_at")
                 ),
-                name="cycle_enrollment_window_valid"
+                name="cycle_enrollment_window_valid",
             ),
             models.CheckConstraint(
-                condition=models.Q(
-                    enrollment_closes_at__lte=models.F(
-                        "start_date"
-                    )
-                ),
-                name="cycle_enrollment_before_start"
+                condition=models.Q(enrollment_closes_at__lte=models.F("start_date")),
+                name="cycle_enrollment_before_start",
             ),
             models.CheckConstraint(
-                condition=models.Q(
-                    start_date__lt=models.F("end_date")
-                ),
-                name="cycle_start_before_end"
+                condition=models.Q(start_date__lt=models.F("end_date")),
+                name="cycle_start_before_end",
             ),
         ]
 
@@ -158,18 +144,10 @@ class PackageCycle(models.Model):
             and self.start_date
             and self.enrollment_closes_at > self.start_date
         ):
-            errors["start_date"] = (
-                "The cycle must start after enrolment closes."
-            )
+            errors["start_date"] = "The cycle must start after enrolment closes."
 
-        if (
-            self.start_date
-            and self.end_date
-            and self.start_date >= self.end_date
-        ):
-            errors["end_date"] = (
-                "The cycle end date must be after its start date."
-            )
+        if self.start_date and self.end_date and self.start_date >= self.end_date:
+            errors["end_date"] = "The cycle end date must be after its start date."
 
         if errors:
             raise ValidationError(errors)
@@ -191,20 +169,15 @@ class PackageCycle(models.Model):
     @property
     def duration_in_months(self):
         return (
-                (self.end_date.year - self.start_date.year) * 12
-                + self.end_date.month
-                - self.start_date.month
-                + 1
+            (self.end_date.year - self.start_date.year) * 12
+            + self.end_date.month
+            - self.start_date.month
+            + 1
         )
 
     @property
     def monthly_contribution(self):
         return self.price / self.duration_in_months
 
-    
     def __str__(self):
         return f"{self.name} - {self.package.name}"
-
-
-from django.conf import settings
-from django.db import models

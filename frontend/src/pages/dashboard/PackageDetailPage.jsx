@@ -31,6 +31,10 @@ const PackageDetailPage = () => {
     return plural ? `${base}s` : base;
   }
 
+  const activeCycle = packageItem.cycles.find(
+    (cycle) => cycle.status === "open",
+  );
+
   if (!packageItem) {
     return (
       <div>
@@ -94,64 +98,65 @@ const PackageDetailPage = () => {
         </section>
 
         {/* Terms + action */}
-        <aside className="h-fit rounded-2xl bg-dashboard-forest p-6 text-dashboard-cream sm:p-8">
-          <p className="text-sm text-white/65">Contribution</p>
-          <p className="font-display mt-1 text-4xl font-semibold tracking-tight">
-            {naira.format(packageItem.installmentAmount)}
-          </p>
-          <p className="mt-1 text-sm text-white/65">
-            every {periodWord(packageItem.frequency)} for{" "}
-            {packageItem.installments} {periodWord(packageItem.frequency, true)}
-          </p>
+        {activeCycle ? (
+          <aside className="h-fit rounded-2xl bg-dashboard-forest p-6 text-dashboard-cream sm:p-8">
+            <p className="text-sm text-white/65">Contribution</p>
+            <p className="font-display mt-1 text-4xl font-semibold tracking-tight">
+              {naira.format(activeCycle.price)}
+            </p>
+            <p className="mt-1 text-sm text-white/65">{activeCycle.name}</p>
 
-          <div aria-hidden="true" className="mt-6 flex items-end gap-1">
-            {Array.from({ length: Math.min(packageItem.installments, 12) }).map(
-              (_, i) => (
+            {/* <div aria-hidden="true" className="mt-6 flex items-end gap-1">
+              {Array.from({
+                length: Math.min(packageItem.installments, 12),
+              }).map((_, i) => (
                 <span
                   className="h-9 flex-1 rounded-t-sm rounded-b-md border border-dashed border-white/25"
                   key={i}
                 />
-              ),
-            )}
-          </div>
+              ))}
+            </div> */}
 
-          <dl className="mt-6 divide-y divide-white/15 border-y border-white/15 text-sm">
-            <div className="flex justify-between py-3">
-              <dt className="text-white/65">Total</dt>
-              <dd className="font-semibold">
-                {naira.format(packageItem.total)}
-              </dd>
-            </div>
-            <div className="flex justify-between py-3">
-              <dt className="text-white/65">Schedule</dt>
-              <dd className="font-semibold capitalize">
-                {packageItem.frequency}
-              </dd>
-            </div>
-            <div className="flex justify-between py-3">
-              <dt className="text-white/65">Payments</dt>
-              <dd className="font-semibold">{packageItem.installments}</dd>
-            </div>
-          </dl>
+            {/* <dl className="mt-6 divide-y divide-white/15 border-y border-white/15 text-sm">
+              <div className="flex justify-between py-3">
+                <dt className="text-white/65">Total</dt>
+                <dd className="font-semibold">
+                  {naira.format(packageItem.total)}
+                </dd>
+              </div>
+              <div className="flex justify-between py-3">
+                <dt className="text-white/65">Schedule</dt>
+                <dd className="font-semibold capitalize">
+                  {packageItem.frequency}
+                </dd>
+              </div>
+              <div className="flex justify-between py-3">
+                <dt className="text-white/65">Payments</dt>
+                <dd className="font-semibold">{packageItem.installments}</dd>
+              </div>
+            </dl> */}
 
-          <button
-            className="mt-6 w-full rounded-full bg-dashboard-harvest px-5 py-3 text-sm font-semibold text-dashboard-forest disabled:cursor-not-allowed disabled:opacity-50"
-            disabled
-            type="button"
-          >
-            Select this package
-          </button>
-          <p className="mt-3 text-xs leading-5 text-white/60">
-            Selection isn’t open yet.
-          </p>
+            <button
+              className="mt-6 w-full rounded-full bg-dashboard-harvest px-5 py-3 text-sm font-semibold text-dashboard-forest disabled:cursor-not-allowed disabled:opacity-50"
+              disabled
+              type="button"
+            >
+              Select this package
+            </button>
+            <p className="mt-3 text-xs leading-5 text-white/60">
+              Selection isn’t open yet.
+            </p>
 
-          <Link
-            className="mt-5 inline-block text-sm font-medium text-white/85 underline-offset-4 hover:text-white hover:underline"
-            to="/account/packages"
-          >
-            Back to packages
-          </Link>
-        </aside>
+            <Link
+              className="mt-5 inline-block text-sm font-medium text-white/85 underline-offset-4 hover:text-white hover:underline"
+              to="/account/packages"
+            >
+              Back to packages
+            </Link>
+          </aside>
+        ) : (
+          <></>
+        )}
       </div>
     </div>
   );
