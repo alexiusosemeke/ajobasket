@@ -94,8 +94,8 @@ const PackageDetailPage = () => {
         </section>
 
         {/* Terms + action */}
-        {/* <aside className="h-fit rounded-2xl bg-dashboard-forest p-6 text-dashboard-cream sm:p-8"> */}
-        {/* <p className="text-sm text-white/65">Contribution</p>
+        <aside className="h-fit rounded-2xl bg-dashboard-forest p-6 text-dashboard-cream sm:p-8">
+          <p className="text-sm text-white/65">Contribution</p>
           <p className="font-display mt-1 text-4xl font-semibold tracking-tight">
             {naira.format(packageItem.installmentAmount)}
           </p>
@@ -113,9 +113,9 @@ const PackageDetailPage = () => {
                 />
               ),
             )}
-          </div> */}
+          </div>
 
-        {/* <dl className="mt-6 divide-y divide-white/15 border-y border-white/15 text-sm">
+          <dl className="mt-6 divide-y divide-white/15 border-y border-white/15 text-sm">
             <div className="flex justify-between py-3">
               <dt className="text-white/65">Total</dt>
               <dd className="font-semibold">
@@ -132,8 +132,8 @@ const PackageDetailPage = () => {
               <dt className="text-white/65">Payments</dt>
               <dd className="font-semibold">{packageItem.installments}</dd>
             </div>
-          </dl> */}
-        {/* 
+          </dl>
+
           <button
             className="mt-6 w-full rounded-full bg-dashboard-harvest px-5 py-3 text-sm font-semibold text-dashboard-forest disabled:cursor-not-allowed disabled:opacity-50"
             disabled
@@ -150,8 +150,8 @@ const PackageDetailPage = () => {
             to="/account/packages"
           >
             Back to packages
-          </Link> */}
-        {/* </aside> */}
+          </Link>
+        </aside>
       </div>
     </div>
   );
