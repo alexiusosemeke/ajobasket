@@ -88,6 +88,11 @@ export const router = createBrowserRouter([
         handle: { dashboardTitle: "Package Details" },
       },
       {
+        path: "packages/:packageId/enroll/:cycleId",
+        element: <PackageEnrollPage />,
+        handle: { dashboardTitle: "Book your Slot" },
+      },
+      {
         path: "contributions",
         element: <ContributionsPage />,
         handle: { dashboardTitle: "Contributions" },

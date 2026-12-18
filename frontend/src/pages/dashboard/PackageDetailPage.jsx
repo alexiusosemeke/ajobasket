@@ -1,17 +1,19 @@
-import { useParams, useNavigate, Link } from "react-router-dom";
-import { naira } from "../../utils/functions";
-import { getPlaceholderPackageById } from "../../data/packagesData";
+import { useParams, Link } from "react-router-dom";
+import { naira, formatDate } from "../../utils/functions";
 import {
   DashboardPageHeading,
   DashboardUnavailable,
 } from "../../components/dashboard/DashboardPageParts";
-import { SampleTag } from "../../components/SampleTag";
 import { usePackageDetails } from "../../hooks/usePackages";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
 
 const PackageDetailPage = () => {
-  //   const navigate = useNavigate();
+  const schema = yup.object({
+    package_id: yup.string().required("Please choose a package"),
+  });
   const { packageId } = useParams();
-  //   const pkg = getPlaceholderPackageById(packageId);
   console.log(packageId);
 
   const {
@@ -25,11 +27,6 @@ const PackageDetailPage = () => {
   if (isError) return <>{error.message}</>;
 
   if (!packageItem) return <p>Package not found.</p>;
-
-  function periodWord(frequency, plural = false) {
-    const base = frequency === "weekly" ? "week" : "month";
-    return plural ? `${base}s` : base;
-  }
 
   const activeCycle = packageItem.cycles.find(
     (cycle) => cycle.is_enrollment_open,
@@ -233,14 +230,7 @@ const PackageDetailPage = () => {
                   <dt className="text-white/65">Cycle begins</dt>
 
                   <dd className="font-semibold">
-                    {new Date(activeCycle.start_date).toLocaleDateString(
-                      "en-NG",
-                      {
-                        day: "numeric",
-                        month: "short",
-                        year: "numeric",
-                      },
-                    )}
+                    {formatDate(activeCycle.start_date)}
                   </dd>
                 </div>
 
@@ -248,14 +238,7 @@ const PackageDetailPage = () => {
                   <dt className="text-white/65">Cycle ends</dt>
 
                   <dd className="font-semibold">
-                    {new Date(activeCycle.end_date).toLocaleDateString(
-                      "en-NG",
-                      {
-                        day: "numeric",
-                        month: "short",
-                        year: "numeric",
-                      },
-                    )}
+                    {formatDate(activeCycle.end_date)}
                   </dd>
                 </div>
               </dl>
@@ -265,13 +248,7 @@ const PackageDetailPage = () => {
                 <p className="text-xs text-white/60">Enrolment closes</p>
 
                 <p className="mt-1 text-sm font-semibold">
-                  {new Date(
-                    activeCycle.enrollment_closes_at,
-                  ).toLocaleDateString("en-NG", {
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric",
-                  })}
+                  {formatDate(activeCycle.enrollment_closes_at)}
                 </p>
               </div>
 

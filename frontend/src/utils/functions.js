@@ -20,3 +20,18 @@ export const naira = new Intl.NumberFormat("en-NG", {
   currency: "NGN",
   maximumFractionDigits: 0,
 });
+
+export const formatDate = (date) => {
+  if (!date) return "Not available";
+
+  return new Date(date).toLocaleDateString("en-NG", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+};
+
+export function periodWord(frequency, plural = false) {
+  const base = frequency === "weekly" ? "week" : "month";
+  return plural ? `${base}s` : base;
+}
