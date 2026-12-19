@@ -5,16 +5,9 @@ import {
   DashboardUnavailable,
 } from "../../components/dashboard/DashboardPageParts";
 import { usePackageDetails } from "../../hooks/usePackages";
-import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
 
 const PackageDetailPage = () => {
-  const schema = yup.object({
-    package_id: yup.string().required("Please choose a package"),
-  });
   const { packageId } = useParams();
-  console.log(packageId);
 
   const {
     data: packageItem,
@@ -253,13 +246,22 @@ const PackageDetailPage = () => {
               </div>
 
               {/* Primary action */}
-              <button
-                type="button"
-                disabled={!activeCycle.is_enrollment_open}
-                className="mt-6 w-full rounded-full bg-dashboard-harvest px-5 py-4 text-sm font-semibold text-dashboard-forest transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                Select this package
-              </button>
+              {activeCycle?.is_enrollment_open ? (
+                <Link
+                  to={`/account/packages/${packageItem.id}/enroll/${activeCycle.id}`}
+                  className="mt-6 block w-full rounded-full bg-dashboard-harvest px-5 py-4 text-center text-sm font-semibold text-dashboard-forest transition hover:brightness-95"
+                >
+                  Select this package
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  disabled
+                  className="mt-6 w-full cursor-not-allowed rounded-full bg-dashboard-harvest px-5 py-4 text-sm font-semibold text-dashboard-forest opacity-50"
+                >
+                  Enrolment unavailable
+                </button>
+              )}
 
               <p className="mt-3 text-center text-xs leading-5 text-white/60">
                 Review your contribution plan before completing your enrolment.

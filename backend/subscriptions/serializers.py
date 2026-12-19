@@ -1,0 +1,90 @@
+from django.db import transaction
+from phonenumber_field.serializerfields import PhoneNumberField
+from rest_framework import serializers
+
+from .models import FoodPlan, PackageCycle
+
+
+class CreateFoodPlanSerializer(serializers.ModelSerializer):
+    phone_number = PhoneNumberField(write_only=True)
+    package_cycle = serializers.PrimaryKeyRelatedField(
+        queryset=PackageCycle.objects.select_related("package").filter(
+            status=PackageCycle.Status.OPEN
+        )
+    )
+
+    class Meta:
+        model = FoodPlan
+        fields = [
+            "id",
+            "phone_number",
+            "package_cycle",
+            "collection_method",
+            "delivery_address",
+            "status",
+            "enrolled_at",
+        ]
+        read_only_fields = ["id", "status", "enrolled_at"]
+
+    def validate_package_cycle(self, cycle):
+        if not cycle.is_enrollment_open:
+            raise serializers.ValidationError(
+                "Enrolment for this package cycle is currently closed."
+            )
+
+        if cycle.max_participants is not None:
+            active_count = cycle.food_plans.exclude(
+                status=FoodPlan.Status.CANCELLED
+            ).count()
+            if active_count >= cycle.max_participants:
+                raise serializers.ValidationError(
+                    "This package cycle has reached its maximum number of participants."
+                )
+
+        return cycle
+
+    def validate(self, attrs):
+        user = self.context["request"].user
+        cycle = attrs["package_cycle"]
+        method = attrs.get("collection_method")
+        address = attrs.get("delivery_address")
+
+        if method == FoodPlan.CollectionMethod.DELIVERY and not address:
+            raise serializers.ValidationError(
+                {"delivery_address": "Delivery address is required for delivery."}
+            )
+        if method == FoodPlan.CollectionMethod.PICKUP:
+            attrs["delivery_address"] = None
+
+        if FoodPlan.objects.filter(customer=user, package_cycle=cycle).exists():
+            raise serializers.ValidationError(
+                {"package_cycle": "You are already enrolled in this package cycle."}
+            )
+
+        return attrs
+
+    def create(self, validated_data):
+        user = self.context["request"].user
+        phone_number = validated_data.pop("phone_number")
+
+        with transaction.atomic():
+            cycle = PackageCycle.objects.select_for_update().get(
+                pk=validated_data["package_cycle"].pk
+            )
+
+            if cycle.max_participants is not None:
+                active_count = cycle.food_plans.exclude(
+                    status=FoodPlan.Status.CANCELLED
+                ).count()
+                if active_count >= cycle.max_participants:
+                    raise serializers.ValidationError(
+                        {"package_cycle": "This package cycle just filled up."}
+                    )
+
+            user.phone_number = phone_number
+            user.save(update_fields=["phone_number"])
+
+            return FoodPlan.objects.create(
+                customer=user,
+                **validated_data,
+            )
