@@ -29,6 +29,7 @@ export const useCreateEnrollment = () => {
 
   return useMutation({
     mutationFn: createEnrollment,
+    retry: false,
 
     onSuccess: () => {
       queryClient.invalidateQueries({

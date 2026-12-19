@@ -1,7 +1,7 @@
 import api from "../services/axios";
 
 export const createEnrollment = async (data) => {
-  const response = await api.post("/food-plan/join", data);
+  const response = await api.post("/food-plan/join/", data);
   return response.data;
 };
 

@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 
 import { Link, useNavigate } from "react-router-dom";
 import { useCreateEnrollment } from "../../hooks/useEnrollments";
+import { handleApiErrors } from "../../utils/apiErrors";
 
 // Validation schema
 const enrollmentSchema = yup.object({
@@ -75,6 +76,8 @@ const EnrollmentContent = ({ packageItem, selectedCycle }) => {
     register,
     handleSubmit,
     watch,
+    setError,
+    clearErrors,
     formState: { errors, isValid, isSubmitting },
   } = useForm({
     resolver: yupResolver(enrollmentSchema),
@@ -99,15 +102,19 @@ const EnrollmentContent = ({ packageItem, selectedCycle }) => {
 
   const navigate = useNavigate();
 
-  const {
-    mutateAsync: enroll,
-    isPending,
-    isError,
-    error,
-  } = useCreateEnrollment();
+  const { mutateAsync: enroll, isPending } = useCreateEnrollment();
 
   const onSubmit = async (data) => {
-    if (!enrollmentOpen) return;
+    clearErrors();
+
+    if (!enrollmentOpen) {
+      setError("root.serverError", {
+        type: "server",
+        message: "This contribution cycle is no longer open.",
+      });
+
+      return;
+    }
 
     const enrollmentData = {
       ...data,
@@ -118,8 +125,13 @@ const EnrollmentContent = ({ packageItem, selectedCycle }) => {
       const enrollment = await enroll(enrollmentData);
 
       navigate(`/account/enrollments/${enrollment.id}`);
-    } catch (err) {
-      console.error("Enrolment failed:", err);
+    } catch (error) {
+      handleApiErrors(error, setError, [
+        "phone",
+        "collection_method",
+        "delivery_address",
+        "accepted_terms",
+      ]);
     }
   };
 
@@ -496,19 +508,17 @@ const EnrollmentContent = ({ packageItem, selectedCycle }) => {
               </p>
             </div>
 
-            {isError && (
+            {errors.root?.serverError && (
               <div
                 role="alert"
-                className="mt-4 rounded-xl border border-red-400/30 bg-red-500/10 p-4"
+                className="mt-6 rounded-xl border border-red-400/30 bg-red-500/10 p-4"
               >
                 <p className="text-sm font-semibold text-red-200">
                   Enrolment unsuccessful
                 </p>
 
-                <p className="mt-1 text-xs leading-relaxed text-red-100">
-                  {error?.response?.data?.detail ||
-                    error?.response?.data?.non_field_errors?.[0] ||
-                    "Unable to complete your enrolment. Please try again."}
+                <p className="mt-2 whitespace-pre-line text-xs leading-relaxed text-red-100">
+                  {errors.root.serverError.message}
                 </p>
               </div>
             )}

@@ -18,6 +18,6 @@ router.register(r"food-item", FoodItemViewSet, basename="food-items")
 urlpatterns = [
     path("csrf/", csrf_cookie, name="csrf-cookie"),
     path("me/", CurrentUserView.as_view(), name="current-user"),
-    path("food-plan/join", view=CreateFoodPlanView.as_view(), name="create-food-plan"),
+    path("food-plan/join/", view=CreateFoodPlanView.as_view(), name="create-food-plan"),
     *router.urls,
 ]
