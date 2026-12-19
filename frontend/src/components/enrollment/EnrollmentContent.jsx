@@ -2,8 +2,34 @@ import { useState } from "react";
 import { formatDate, naira } from "../../utils/functions";
 import { DashboardPageHeading } from "../dashboard/DashboardPageParts";
 import { Link } from "react-router-dom";
+import * as yup from "yup";
+import { yupResolver } from "@hookform/resolvers/yup";
+import { useForm } from "react-hook-form";
 
 const EnrollmentContent = ({ packageItem, selectedCycle }) => {
+  const schema = yup.object({
+    phone: yup
+      .string()
+      .matches(/^\d{10,11}$/, "Enter a valid phone number")
+      .required("Phone number is required"),
+    collection_method: yup
+      .string()
+      .oneOf(["pickup", "delivery"], "Please select a valid collection method")
+      .default("pickup")
+      .required("Collection method is required"),
+    delivery_address: yup.string().when("collection_method", {
+      is: "delivery",
+      then: (schema) =>
+        schema
+          .delivery_address("Invalid address")
+          .required("Delivery address is required"),
+      otherwise: (schema) => schema.notRequired(),
+    }),
+    accepted_terms: yup
+      .boolean()
+      .isTrue("Please accept terms")
+      .required("Please accept terms"),
+  });
   const [formData, setFormData] = useState({
     phone: "",
     collection_method: "pickup",
