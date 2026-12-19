@@ -1,15 +1,10 @@
-import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
-import { naira, formatDate } from "../../utils/functions";
 import { usePackageDetails } from "../../hooks/usePackages";
 
-import {
-  DashboardPageHeading,
-  DashboardUnavailable,
-} from "../../components/dashboard/DashboardPageParts";
+import { DashboardUnavailable } from "../../components/dashboard/DashboardPageParts";
 
-import { EnrollmentContent } from "../../components/enrollment/EnrollmentContent";
+import EnrollmentContent from "../../components/enrollment/EnrollmentContent";
 
 const PackageEnrollPage = () => {
   const { packageId, cycleId } = useParams();

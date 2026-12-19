@@ -32,6 +32,7 @@ import { SignupPage } from "../pages/auth/SignupPage.jsx";
 import { VerifyEmailPage } from "../pages/auth/VerifyEmailPage.jsx";
 import { DashboardPage } from "../pages/dashboard/DashboardPage.jsx";
 import PackageDetailPage from "../pages/dashboard/PackageDetailPage.jsx";
+import PackageEnrollPage from "../pages/dashboard/PackageEnrollPage.jsx";
 
 export const router = createBrowserRouter([
   {

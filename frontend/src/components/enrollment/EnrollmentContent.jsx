@@ -1,3 +1,8 @@
+import { useState } from "react";
+import { formatDate, naira } from "../../utils/functions";
+import { DashboardPageHeading } from "../dashboard/DashboardPageParts";
+import { Link } from "react-router-dom";
+
 const EnrollmentContent = ({ packageItem, selectedCycle }) => {
   const [formData, setFormData] = useState({
     phone: "",
@@ -375,3 +380,5 @@ const EnrollmentContent = ({ packageItem, selectedCycle }) => {
     </div>
   );
 };
+
+export default EnrollmentContent;
