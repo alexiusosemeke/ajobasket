@@ -7,7 +7,8 @@ import { useForm } from "react-hook-form";
 
 import { Link, useNavigate } from "react-router-dom";
 import { useCreateEnrollment } from "../../hooks/useEnrollments";
-import { handleApiErrors } from "../../utils/apiErrors";
+import { getApiErrors } from "../../utils/apiErrors";
+import { useToast } from "../../hooks/useToast";
 
 // Validation schema
 const enrollmentSchema = yup.object({
@@ -100,6 +101,8 @@ const EnrollmentContent = ({ packageItem, selectedCycle }) => {
 
   const enrollmentOpen = selectedCycle.is_enrollment_open;
 
+  const toast = useToast();
+
   const navigate = useNavigate();
 
   const { mutateAsync: enroll, isPending } = useCreateEnrollment();
@@ -108,10 +111,10 @@ const EnrollmentContent = ({ packageItem, selectedCycle }) => {
     clearErrors();
 
     if (!enrollmentOpen) {
-      setError("root.serverError", {
-        type: "server",
-        message: "This contribution cycle is no longer open.",
-      });
+      toast.error(
+        "Enrolment unavailable",
+        "This contribution cycle is no longer open.",
+      );
 
       return;
     }
@@ -124,14 +127,32 @@ const EnrollmentContent = ({ packageItem, selectedCycle }) => {
     try {
       const enrollment = await enroll(enrollmentData);
 
+      toast.success(
+        "Enrolment successful",
+        `You have successfully enrolled in ${packageItem.name}.`,
+      );
+
       navigate(`/account/enrollments/${enrollment.id}`);
     } catch (error) {
-      handleApiErrors(error, setError, [
+      const { fieldErrors, message } = getApiErrors(error);
+
+      const validFields = [
         "phone",
         "collection_method",
         "delivery_address",
         "accepted_terms",
-      ]);
+      ];
+
+      Object.entries(fieldErrors).forEach(([field, message]) => {
+        if (validFields.includes(field)) {
+          setError(field, {
+            type: "server",
+            message,
+          });
+        }
+      });
+
+      toast.error("Enrolment unsuccessful", message);
     }
   };
 
