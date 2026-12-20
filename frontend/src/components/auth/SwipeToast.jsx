@@ -1,7 +1,16 @@
 import { useEffect } from "react";
-import { animate, motion, useMotionValue, useReducedMotion } from "motion/react";
+import {
+  animate,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+} from "motion/react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Cancel01Icon, CheckmarkCircle02Icon, AlertCircleIcon } from "@hugeicons/core-free-icons";
+import {
+  Cancel01Icon,
+  CheckmarkCircle02Icon,
+  AlertCircleIcon,
+} from "@hugeicons/core-free-icons";
 
 export function SwipeToast({ toast, onClose }) {
   const dragY = useMotionValue(0);
@@ -10,11 +19,17 @@ export function SwipeToast({ toast, onClose }) {
   const isError = toast.tone === "error";
 
   useEffect(() => {
+    const duration = toast.duration ?? 4200;
+
+    fuseScale.set(1);
+
     const controls = animate(fuseScale, 0, {
-      duration: toast.duration ?? 4200,
+      duration: duration / 1000,
       ease: "linear",
     });
-    const timer = window.setTimeout(onClose, toast.duration ?? 4200);
+
+    const timer = window.setTimeout(onClose, duration);
+
     return () => {
       controls.stop();
       window.clearTimeout(timer);
@@ -44,16 +59,27 @@ export function SwipeToast({ toast, onClose }) {
       tabIndex={-1}
     >
       <span className="auth-toast-icon" aria-hidden="true">
-        <HugeiconsIcon icon={isError ? AlertCircleIcon : CheckmarkCircle02Icon} size={22} />
+        <HugeiconsIcon
+          icon={isError ? AlertCircleIcon : CheckmarkCircle02Icon}
+          size={22}
+        />
       </span>
       <span className="auth-toast-copy">
         <strong>{toast.title}</strong>
         {toast.description && <span>{toast.description}</span>}
       </span>
-      <button aria-label="Dismiss notification" className="auth-toast-close" onClick={onClose} type="button">
+      <button
+        aria-label="Dismiss notification"
+        className="auth-toast-close"
+        onClick={onClose}
+        type="button"
+      >
         <HugeiconsIcon icon={Cancel01Icon} size={18} />
       </button>
-      <motion.span className="auth-toast-fuse" style={{ scaleX: fuseScale, transformOrigin: "left" }} />
+      <motion.span
+        className="auth-toast-fuse"
+        style={{ scaleX: fuseScale, transformOrigin: "left" }}
+      />
     </motion.aside>
   );
 }
