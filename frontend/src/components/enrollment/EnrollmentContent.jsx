@@ -16,8 +16,10 @@ const enrollmentSchema = yup.object({
     .string()
     .trim()
     .required("Phone number is required")
-    .matches(/^0\d{10}$/, {
-      message: "Enter a valid 11-digit phone number",
+    .transform((value) => (value ? value.replace(/\s+/g, "") : value))
+    .matches(/^(0|\+234)\d{10}$/, {
+      message:
+        "Enter a valid Nigerian phone number (e.g., 08012345678 or +2348012345678)",
       excludeEmptyString: true,
     }),
 
@@ -286,8 +288,8 @@ const EnrollmentContent = ({ packageItem, selectedCycle }) => {
                 type="tel"
                 autoComplete="tel"
                 inputMode="tel"
-                placeholder="08012345678"
-                maxLength={11}
+                placeholder="+2348012345678"
+                maxLength={14}
                 {...register("phone_number")}
                 aria-invalid={!!errors.phone_number}
                 aria-required="true"

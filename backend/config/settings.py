@@ -2,7 +2,12 @@ import os
 from pathlib import Path
 
 from corsheaders.defaults import default_headers
-from django.conf.global_settings import SECURE_CONTENT_TYPE_NOSNIFF, DEFAULT_AUTO_FIELD, MEDIA_URL, MEDIA_ROOT
+from django.conf.global_settings import (
+    SECURE_CONTENT_TYPE_NOSNIFF,
+    DEFAULT_AUTO_FIELD,
+    MEDIA_URL,
+    MEDIA_ROOT,
+)
 from dotenv import load_dotenv
 from requests import options
 
@@ -56,7 +61,7 @@ MIDDLEWARE = [
 ]
 
 SECURE_CONTENT_TYPE_NOSNIFF = True
-X_FRAME_OPTIONS = 'SAMEORIGIN'
+X_FRAME_OPTIONS = "SAMEORIGIN"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -183,16 +188,16 @@ DATABASES = {
 AUTH_PASSWORD_VALIDATORS = [
     {
         "NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
-        'OPTIONS': {
-            'user_attributes': ('email', 'first_name', 'last_name'),
-            'max_similarity': 0.7,
-        }
+        "OPTIONS": {
+            "user_attributes": ("email", "first_name", "last_name"),
+            "max_similarity": 0.7,
+        },
     },
     {
         "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
-        'OPTIONS': {
-            'min_length': 8,
-        }
+        "OPTIONS": {
+            "min_length": 8,
+        },
     },
     {
         "NAME": "django.contrib.auth.password_validation.CommonPasswordValidator",
@@ -227,5 +232,9 @@ DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "AjoBasket <no-reply@localh
 
 AUTH_USER_MODEL = "accounts.User"
 
-MEDIA_URL = '/media/'
-MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+MEDIA_URL = "/media/"
+MEDIA_ROOT = os.path.join(BASE_DIR, "media")
+
+
+PHONENUMBER_DB_FORMAT = "E164"
+PHONENUMBER_DEFAULT_FORMAT = "E164"
