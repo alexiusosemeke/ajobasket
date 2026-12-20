@@ -12,7 +12,7 @@ import { useToast } from "../../hooks/useToast";
 
 // Validation schema
 const enrollmentSchema = yup.object({
-  phone: yup
+  phone_number: yup
     .string()
     .trim()
     .required("Phone number is required")
@@ -86,13 +86,14 @@ const EnrollmentContent = ({ packageItem, selectedCycle }) => {
     mode: "onChange",
 
     defaultValues: {
-      phone: "",
+      phone_number: "",
       collection_method: "pickup",
       delivery_address: "",
       accepted_terms: false,
     },
   });
 
+  // eslint-disable-next-line react-hooks/incompatible-library
   const collectionMethod = watch("collection_method");
 
   const duration = selectedCycle.duration_in_months;
@@ -137,7 +138,7 @@ const EnrollmentContent = ({ packageItem, selectedCycle }) => {
       const { fieldErrors, message } = getApiErrors(error);
 
       const validFields = [
-        "phone",
+        "phone_number",
         "collection_method",
         "delivery_address",
         "accepted_terms",
@@ -273,7 +274,7 @@ const EnrollmentContent = ({ packageItem, selectedCycle }) => {
 
             <div className="mt-6">
               <label
-                htmlFor="phone"
+                htmlFor="phone_number"
                 className="text-sm font-medium text-dashboard-forest"
               >
                 Phone number
@@ -281,21 +282,23 @@ const EnrollmentContent = ({ packageItem, selectedCycle }) => {
               </label>
 
               <input
-                id="phone"
+                id="phone_number"
                 type="tel"
                 autoComplete="tel"
                 inputMode="tel"
                 placeholder="08012345678"
                 maxLength={11}
-                {...register("phone")}
-                aria-invalid={!!errors.phone}
+                {...register("phone_number")}
+                aria-invalid={!!errors.phone_number}
                 aria-required="true"
                 className={`${inputClass} ${
-                  errors.phone ? "border-red-500 focus:border-red-500" : ""
+                  errors.phone_number
+                    ? "border-red-500 focus:border-red-500"
+                    : ""
                 }`}
               />
 
-              <FieldError error={errors.phone} />
+              <FieldError error={errors.phone_number} />
             </div>
           </section>
 
