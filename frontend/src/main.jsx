@@ -5,6 +5,7 @@ import "./ledger.css";
 import { AuthProvider } from "./contexts/AuthContext.jsx";
 import { SiteStartup } from "./components/SiteStartup.jsx";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import ToastProvider from "./contexts/ToastProvider";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -19,9 +20,11 @@ const queryClient = new QueryClient({
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <SiteStartup />
-      </AuthProvider>
+      <ToastProvider>
+        <AuthProvider>
+          <SiteStartup />
+        </AuthProvider>
+      </ToastProvider>
     </QueryClientProvider>
   </StrictMode>,
 );

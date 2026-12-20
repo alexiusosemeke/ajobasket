@@ -1,8 +1,10 @@
 import { useState, useCallback, useMemo } from "react";
 
 import { createPortal } from "react-dom";
-import { ToastContext } from "./ToastContext";
-import { SwipeToast } from "../components/common/SwipeToast";
+// import { SwipeToast } from "../components/common/SwipeToast";
+
+import { AuthToastContext } from "./authToastContext";
+import { SwipeToast } from "../components/auth/SwipeToast";
 
 export default function ToastProvider({ children }) {
   const [toast, setToast] = useState(null);
@@ -59,7 +61,7 @@ export default function ToastProvider({ children }) {
   );
 
   return (
-    <ToastContext.Provider value={value}>
+    <AuthToastContext.Provider value={value}>
       {children}
 
       {toast &&
@@ -71,6 +73,6 @@ export default function ToastProvider({ children }) {
           </div>,
           document.body,
         )}
-    </ToastContext.Provider>
+    </AuthToastContext.Provider>
   );
 }
