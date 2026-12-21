@@ -48,6 +48,7 @@ class CreateFoodPlanSerializer(serializers.ModelSerializer):
         cycle = attrs["package_cycle"]
         method = attrs.get("collection_method")
         address = attrs.get("delivery_address")
+        phone_number = attrs.get("phone_number")
 
         if method == FoodPlan.CollectionMethod.DELIVERY and not address:
             raise serializers.ValidationError(
@@ -55,6 +56,11 @@ class CreateFoodPlanSerializer(serializers.ModelSerializer):
             )
         if method == FoodPlan.CollectionMethod.PICKUP:
             attrs["delivery_address"] = None
+
+        if FoodPlan.objects.filter(customer=user, phone_number=phone_number).exists():
+            raise serializers.ValidationError(
+                {"phone_number": "You are already enrolled in this package cycle"}
+            )
 
         if FoodPlan.objects.filter(customer=user, package_cycle=cycle).exists():
             raise serializers.ValidationError(
@@ -65,7 +71,6 @@ class CreateFoodPlanSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         user = self.context["request"].user
-        phone_number = validated_data.pop("phone_number")
 
         with transaction.atomic():
             cycle = PackageCycle.objects.select_for_update().get(
@@ -80,9 +85,6 @@ class CreateFoodPlanSerializer(serializers.ModelSerializer):
                     raise serializers.ValidationError(
                         {"package_cycle": "This package cycle just filled up."}
                     )
-
-            user.phone_number = phone_number
-            user.save(update_fields=["phone_number"])
 
             return FoodPlan.objects.create(
                 customer=user,

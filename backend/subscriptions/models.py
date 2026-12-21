@@ -1,6 +1,7 @@
 from django.db import models
 from django.conf import settings
 from packages.models import PackageCycle
+from phonenumber_field.modelfields import PhoneNumberField
 # Create your models here.
 
 
@@ -24,6 +25,8 @@ class FoodPlan(models.Model):
         PackageCycle, on_delete=models.PROTECT, related_name="food_plans"
     )
 
+    phone_number = PhoneNumberField(region="NG")
+
     collection_method = models.CharField(
         max_length=15,
         choices=CollectionMethod.choices,
@@ -39,11 +42,21 @@ class FoodPlan(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        constraints = [
+        constraints = [  # noqa: RUF012
             models.UniqueConstraint(
                 fields=["customer", "package_cycle"],
                 name="unique_customer_per_package_cycle",
-            )
+                violation_error_message=(
+                    "You are already enrolled for this package cycle"
+                ),
+            ),
+            models.UniqueConstraint(
+                fields=["phone_number", "package_cycle"],
+                name="unique_phone_per_package_cycle",
+                violation_error_message=(
+                    "This phone number is already registered for this package cycle."
+                ),
+            ),
         ]
 
         ordering = ["-enrolled_at"]
