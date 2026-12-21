@@ -90,3 +90,9 @@ class CreateFoodPlanSerializer(serializers.ModelSerializer):
                 customer=user,
                 **validated_data,
             )
+
+
+class ListFoodPlanSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = FoodPlan
+        fields = "__all__"

@@ -1,16 +1,29 @@
 import { useParams } from "react-router-dom";
-import { DashboardButton, DashboardCard } from "../../components/dashboard/DashboardPrimitives.jsx";
+import {
+  DashboardButton,
+  DashboardCard,
+} from "../../components/dashboard/DashboardPrimitives.jsx";
 import {
   DashboardPageHeading,
   DashboardUnavailable,
 } from "../../components/dashboard/DashboardPageParts.jsx";
+import { naira, formatDate } from "../../utils/functions";
+import {
+  useEnrollmentDetails,
+  useEnrollments,
+} from "../../hooks/useEnrollments.js";
 
 export function MyFoodPlansPage() {
+  const { data, isPending, isError, error } = useEnrollments();
   return (
     <div className="space-y-6">
       <DashboardPageHeading
         action={
-          <DashboardButton icon="basket" to="/account/packages" variant="secondary">
+          <DashboardButton
+            icon="basket"
+            to="/account/packages"
+            variant="secondary"
+          >
             Explore packages
           </DashboardButton>
         }
@@ -27,9 +40,9 @@ export function MyFoodPlansPage() {
       />
       <DashboardCard title="Plan details">
         <p className="max-w-3xl text-sm text-dashboard-copy">
-          Once plan records are available, each plan can show its confirmed package
-          contents, total price, contribution progress, remaining contributions,
-          schedule, and current status.
+          Once plan records are available, each plan can show its confirmed
+          package contents, total price, contribution progress, remaining
+          contributions, schedule, and current status.
         </p>
       </DashboardCard>
     </div>

@@ -6,7 +6,7 @@ export const createEnrollment = async (data) => {
 };
 
 export const getEnrollments = async () => {
-  const response = await api.get("/enrollments/");
+  const response = await api.get("/food-plan/");
   return response.data;
 };
 
