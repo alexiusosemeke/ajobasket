@@ -25,7 +25,9 @@ class FoodPlan(models.Model):
         PackageCycle, on_delete=models.PROTECT, related_name="food_plans"
     )
 
-    phone_number = PhoneNumberField(region="NG")
+    phone_number = PhoneNumberField(
+        region="NG",
+    )
 
     collection_method = models.CharField(
         max_length=15,
