@@ -6,7 +6,7 @@ from packages.views import (
     PackageItemViewSet,
     PackageViewSet,
 )
-from subscriptions.views import CreateFoodPlanView
+from subscriptions.views import CreateFoodPlanView, ListFoodPlanView
 from rest_framework import routers
 
 router = routers.SimpleRouter()
@@ -19,5 +19,6 @@ urlpatterns = [
     path("csrf/", csrf_cookie, name="csrf-cookie"),
     path("me/", CurrentUserView.as_view(), name="current-user"),
     path("food-plan/join/", view=CreateFoodPlanView.as_view(), name="create-food-plan"),
+    path("subscriptions/", view=ListFoodPlanView.as_view(), name="user-subscriptions"),
     *router.urls,
 ]

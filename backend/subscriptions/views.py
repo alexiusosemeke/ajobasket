@@ -20,10 +20,6 @@ class ListFoodPlanView(generics.ListAPIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self) -> QuerySet[FoodPlan]:
-        return (
-            FoodPlan.objects.filter(customer=self.request.user)
-            .select_related(
-                "package_cycle__package",
-            )
-            .order_by("-created_at")
+        return FoodPlan.objects.filter(customer=self.request.user).select_related(
+            "package_cycle__package",
         )
