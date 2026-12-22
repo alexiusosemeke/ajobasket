@@ -18,6 +18,7 @@ class CreateFoodPlanView(generics.CreateAPIView):
 class ListFoodPlanView(generics.ListAPIView):
     serializer_class = ListFoodPlanSerializer
     permission_classes = [permissions.IsAuthenticated]
+    authentication_classes = [authentication.SessionAuthentication]
 
     def get_queryset(self) -> QuerySet[FoodPlan]:
         return FoodPlan.objects.filter(customer=self.request.user).select_related(

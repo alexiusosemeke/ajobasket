@@ -15,6 +15,7 @@ import {
 
 export function MyFoodPlansPage() {
   const { data, isPending, isError, error } = useEnrollments();
+  console.log(data);
   return (
     <div className="space-y-6">
       <DashboardPageHeading

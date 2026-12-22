@@ -1,7 +1,7 @@
 from django.db import transaction
+from packages.serializers import PackageCycleSerializer, PackageSerializer
 from phonenumber_field.serializerfields import PhoneNumberField
 from rest_framework import serializers
-from packages.serializers import PackageSerializer
 
 from .models import FoodPlan, PackageCycle
 
@@ -94,11 +94,15 @@ class CreateFoodPlanSerializer(serializers.ModelSerializer):
 
 
 class FoodPlanCycleSerializer:
-    package = PackageSerializer(read_only=True)
+    # package = PackageCycleSerializer(read_only=True)
+
+    class Meta:
+        model = PackageCycle
+        fields = "__all__"
 
 
 class ListFoodPlanSerializer(serializers.ModelSerializer):
-    package_cycle = FoodPlanCycleSerializer()
+    package_cycle = PackageCycleSerializer(read_only=True)
     status_display = serializers.CharField(
         source="get_status_display",
         read_only=True,
